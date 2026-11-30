@@ -8,4 +8,6 @@ cnn/Data/audio_deezer/
 cnn/Data/cache_deezer/
 cnn/Data/genres_original/
 
+venv/
+
 scripts/train_knn_test.py
