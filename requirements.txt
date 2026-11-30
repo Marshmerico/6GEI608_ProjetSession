@@ -1,0 +1,14 @@
+# Projet 6GEI608 - dépendances (Python 3.11 à 3.13)
+# PyTorch version CPU, à installer AVANT ce fichier :
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+torchsummary
+soundfile>=0.12      # 0.12+ nécessaire pour lire les MP3
+librosa              # tempo par détection des temps
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+streamlit            # interface de démo
