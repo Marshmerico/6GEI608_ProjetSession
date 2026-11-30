@@ -11,3 +11,4 @@ cnn/Data/genres_original/
 venv/
 
 scripts/train_knn_test.py
+cnn/Data/audio_tests/

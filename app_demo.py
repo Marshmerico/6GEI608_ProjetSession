@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 os.chdir(ROOT)                                    # le k-NN de Thomas utilise des chemins relatifs à la racine
 
 import predire_chanson                            # noqa: E402  (volet CNN)
+import collecte_deezer                            # noqa: E402  (extraits Deezer à la demande)
 from train_knn import FEATURES, GENRE_WEIGHT, recommendation   # noqa: E402  (volet k-NN)
 
 predire_chanson.RESULTS_DIR = os.path.join(CNN_DIR, "Data", "resultats")
@@ -110,6 +111,22 @@ def recommander_v2(genre, features, k):
     return res
 
 
+# Une recherche Deezer abandonnée après 5 s (au lieu de 20 s), sans pause : un seul appel par clic.
+_http_get = collecte_deezer.http_get
+collecte_deezer.http_get = lambda url, timeout=5: _http_get(url, timeout=min(timeout, 5))
+collecte_deezer.API_DELAY = 0.0
+
+
+def extrait_deezer(titre, artistes):
+    """URL de l'extrait de 30 s sur Deezer, avec la même vérification que la collecte
+    (bon artiste, titre semblable, pas de live ni de remix). None si introuvable."""
+    try:
+        match, _, _ = collecte_deezer.best_match(collecte_deezer.first_artist(artistes), titre, None)
+    except Exception:                             # pas de réseau, quota Deezer...
+        return None
+    return match["preview"] if match else None
+
+
 def lien_spotify(titre, artistes, track_id=None):
     if isinstance(track_id, str) and track_id:
         return f"https://open.spotify.com/track/{track_id}"
@@ -142,6 +159,7 @@ ss = st.session_state
 ss.setdefault("playlist", [])          # chansons d'entrée : {cle, nom, track_id, analyse, audio}
 ss.setdefault("upload_key", 0)
 ss.setdefault("recommandations", None)
+ss.setdefault("extraits", {})          # extraits Deezer chargés à la demande : (titre, artistes) -> URL ou None
 
 
 def ajouter(entree):
@@ -249,7 +267,7 @@ if reco is None:
     st.caption("Ajoutez des chansons puis cliquez sur « Recommander ».")
 else:
     st.write(f"Profil : **{reco['genre']}** ({reco['proba']:.0%}), calculé sur {reco['n']} chanson(s).")
-    largeurs = [4, 4, 4, 1]
+    largeurs = [4, 3.5, 4, 1.5]                        # colonne du lien assez large pour « Spotify »
     entetes = st.columns(largeurs)
     for col, texte in zip(entetes, ["Chanson", "Features", "Extrait 30 s", "Lien Spotify"]):
         col.markdown(f"**{texte}**")
@@ -261,8 +279,18 @@ else:
             c_feat.caption(resume_features({f: getattr(row, f) for f in FEATURES}))
         else:
             c_feat.caption("-")
+        cle_extrait = (row.track_name, row.artists)
         if row.chemin:
-            c_audio.audio(row.chemin)
-        else:
-            c_audio.caption("Pas d'extrait local")
-        c_lien.link_button("Spotify", lien_spotify(row.track_name, row.artists, row.track_id))
+            c_audio.audio(row.chemin)                  # extrait local
+        elif cle_extrait in ss.extraits:
+            if ss.extraits[cle_extrait]:
+                c_audio.audio(ss.extraits[cle_extrait])
+            else:
+                c_audio.caption("Extrait introuvable sur Deezer")
+        elif c_audio.button("▶ Charger l'extrait", key=f"extrait_{rang}_{row.track_name}"):
+            # pas d'extrait local (liste v2) : une seule recherche Deezer, seulement si on clique
+            with c_audio:
+                with st.spinner("Recherche sur Deezer..."):
+                    ss.extraits[cle_extrait] = extrait_deezer(row.track_name, row.artists)
+            st.rerun()
+        c_lien.link_button("Spotify", lien_spotify(row.track_name, row.artists, row.track_id), width="stretch")
