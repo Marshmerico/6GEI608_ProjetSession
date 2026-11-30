@@ -50,13 +50,18 @@ class AnalyseurChanson:
         self.model.eval()
 
         centre = res(f"embeddings_{model_name}_centre.npy")
-        if not os.path.exists(centre):
-            sys.exit(f"{centre} introuvable : relancer  python export_embeddings.py --model {model_name}")
-        self.train_mean = np.load(centre)
-        with open(res(f"regression_features_{model_name}.pkl"), "rb") as f:
-            reg = pickle.load(f)
-        self.x_scaler, self.y_scaler, self.mlp = reg["x_scaler"], reg["y_scaler"], reg["mlp"]
-        self.features = reg["features"]
+        reg_path = res(f"regression_features_{model_name}.pkl")
+        self.avec_features = os.path.exists(centre) and os.path.exists(reg_path)
+        if not self.avec_features:
+            # modèle sans export_embeddings / regression_features : on ne prédit que le genre
+            print(f"(features indisponibles pour {model_name} : genre seulement ; lancer "
+                  f"export_embeddings.py puis regression_features.py avec --model {model_name})")
+        else:
+            self.train_mean = np.load(centre)
+            with open(reg_path, "rb") as f:
+                reg = pickle.load(f)
+            self.x_scaler, self.y_scaler, self.mlp = reg["x_scaler"], reg["y_scaler"], reg["mlp"]
+            self.features = reg["features"]
 
     def analyser(self, path):
         signal = load_audio(path)                                  # mono, 22 050 Hz
@@ -66,12 +71,14 @@ class AnalyseurChanson:
             probs = torch.softmax(self.model(x), dim=1).mean(dim=0).numpy()   # vote des segments
             emb = self.model.embed(x).mean(dim=0).numpy()          # embedding de la chanson
 
-        # embedding traité comme dans export_embeddings.py : centré puis norme 1
-        emb = emb - self.train_mean
-        emb = emb / max(np.linalg.norm(emb), 1e-12)
-        pred = self.y_scaler.inverse_transform(self.mlp.predict(self.x_scaler.transform(emb[None, :])))[0]
-        features = {f: float(v) for f, v in zip(self.features, pred)}
-        features["tempo"] = estimate_tempo(path)                  # mesuré, plus fiable que prédit
+        features = None
+        if self.avec_features:
+            # embedding traité comme dans export_embeddings.py : centré puis norme 1
+            emb = emb - self.train_mean
+            emb = emb / max(np.linalg.norm(emb), 1e-12)
+            pred = self.y_scaler.inverse_transform(self.mlp.predict(self.x_scaler.transform(emb[None, :])))[0]
+            features = {f: float(v) for f, v in zip(self.features, pred)}
+            features["tempo"] = estimate_tempo(path)              # mesuré, plus fiable que prédit
 
         top = np.argsort(-probs)[:3]
         return {
@@ -99,8 +106,8 @@ def main():
     print("Genre prédit :", res["genre"])
     for g, pr in res["top3"]:
         print(f"   {pr:6.1%}  {g}")
-    print("Features :")
-    for f, v in res["features"].items():
+    print("Features :" if res["features"] else "Features : indisponibles pour ce modèle")
+    for f, v in (res["features"] or {}).items():
         note = "  (mesuré sur le signal)" if f == "tempo" else "  (peu fiable, à exclure du k-NN)" if f == "liveness" else ""
         print(f"   {f:18s} {v:9.3f}{note}")
 

@@ -117,18 +117,22 @@ def main():
     p.add_argument("--weight-decay", type=float, default=0.0, help="pénalité L2 sur les poids (ex. 1e-4)")
     p.add_argument("--augment", action="store_true", help="SpecAugment sur l'entraînement")
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--split-file", default="Data/split_deezer.csv",
+                   help="séparation à utiliser (ex. Data/split_deezer_plus.csv : entraînement agrandi)")
+    p.add_argument("--suffixe", default="", help="ajouté au nom de l'expérience (ex. plus)")
     args = p.parse_args()
 
     torch.manual_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     name = (f"{args.feature}{'_nobn' if args.no_batchnorm else ''}_do{args.dropout}"
-            f"{f'_wd{args.weight_decay:g}' if args.weight_decay else ''}{'_aug' if args.augment else ''}")
+            f"{f'_wd{args.weight_decay:g}' if args.weight_decay else ''}{'_aug' if args.augment else ''}"
+            f"{f'_s{args.seed}' if args.seed != 42 else ''}{f'_{args.suffixe}' if args.suffixe else ''}")
     os.makedirs(RESULTS_DIR, exist_ok=True)
     print(f"Using {device} device | expérience : {name}")
 
-    train_ds = DeezerDataset("train", args.feature)
-    val_ds = DeezerDataset("val", args.feature)
-    test_ds = DeezerDataset("test", args.feature)
+    train_ds = DeezerDataset("train", args.feature, split_file=args.split_file)
+    val_ds = DeezerDataset("val", args.feature, split_file=args.split_file)
+    test_ds = DeezerDataset("test", args.feature, split_file=args.split_file)
     genres = train_ds.genres
 
     # normalisation avec les statistiques de l'ENTRAÎNEMENT seulement

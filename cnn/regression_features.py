@@ -35,6 +35,15 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 
 RESULTS_DIR = "Data/resultats"
+
+
+def features_spotify():
+    """Vraies features Spotify de toutes les chansons collectées : la liste d'origine,
+    plus les chansons supplémentaires si donnees_supplementaires.py a été utilisé."""
+    tables = [pd.read_csv("Data/chansons.csv", index_col=0)]
+    if os.path.exists("Data/chansons_supplementaires.csv"):
+        tables.append(pd.read_csv("Data/chansons_supplementaires.csv", index_col=0))
+    return pd.concat(tables, ignore_index=True).drop_duplicates("track_id")
 FEATURES = ["danceability", "energy", "loudness", "speechiness", "acousticness",
             "instrumentalness", "liveness", "valence", "tempo"]
 KNN_FEATURES = [f for f in FEATURES if f != "liveness"]      # features recommandées pour le k-NN
@@ -43,7 +52,7 @@ TEMPO_FILE = os.path.join(RESULTS_DIR, "tempo_audio.csv")
 
 def load_data(model_name):
     emb = pd.read_csv(os.path.join(RESULTS_DIR, f"embeddings_{model_name}.csv"))
-    spotify = pd.read_csv("Data/chansons.csv", index_col=0).drop_duplicates("track_id")
+    spotify = features_spotify()
     df = emb.merge(spotify[["track_id"] + FEATURES], on="track_id", how="left")
     assert df[FEATURES].notna().all().all(), "features Spotify manquantes pour certaines chansons"
     emb_cols = [c for c in emb.columns if c.startswith("e") and c[1:].isdigit()]

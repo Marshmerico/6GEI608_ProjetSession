@@ -50,7 +50,8 @@ def main():
                  "vrai_genre": row["genre"], "genre_predit": res["genre"],
                  "correct": res["genre"] == row["genre"], "dans_top3": row["genre"] in top,
                  "top3": " | ".join(f"{g} {pr:.0%}" for g, pr in res["top3"])}
-        ligne.update({f"pred_{f}": v for f, v in res["features"].items()})
+        if res["features"]:
+            ligne.update({f"pred_{f}": v for f, v in res["features"].items()})
         lignes.append(ligne)
         print(f"[{i + 1}/{len(log)}] {'OK ' if ligne['correct'] else '   '} {row['artist'][:22]:22s} "
               f"{row['title'][:30]:30s} vrai : {row['genre'][:18]:18s} prédit : {res['genre']}")
@@ -67,15 +68,18 @@ def main():
 
     # features prédites vs vraies features Spotify (tempo : comparé après repliement 70-140 BPM)
     feats = [c[5:] for c in df.columns if c.startswith("pred_")]
-    vrai = vraies.loc[df["track_id"], feats].to_numpy(dtype=float)
-    pred = df[[f"pred_{f}" for f in feats]].to_numpy(dtype=float)
-    print("\nFeatures prédites (R² sur ces chansons) :")
-    for j, f in enumerate(feats):
-        y, yh = vrai[:, j], pred[:, j]
-        if f == "tempo":
-            fold = lambda b: np.where(b > 0, b * 2.0 ** (-np.floor(np.log2(np.where(b > 0, b, 70) / 70))), b)
-            y, yh = fold(y), fold(yh)
-        print(f"  {f:18s} {r2_score(y, yh):6.2f}")
+    if not feats:
+        print("\n(features non évaluées : indisponibles pour ce modèle)")
+    else:
+        vrai = vraies.loc[df["track_id"], feats].to_numpy(dtype=float)
+        pred = df[[f"pred_{f}" for f in feats]].to_numpy(dtype=float)
+        print("\nFeatures prédites (R² sur ces chansons) :")
+        for j, f in enumerate(feats):
+            y, yh = vrai[:, j], pred[:, j]
+            if f == "tempo":
+                fold = lambda b: np.where(b > 0, b * 2.0 ** (-np.floor(np.log2(np.where(b > 0, b, 70) / 70))), b)
+                y, yh = fold(y), fold(yh)
+            print(f"  {f:18s} {r2_score(y, yh):6.2f}")
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
     out_csv = os.path.join(RESULTS_DIR, f"tests_manuels_{args.model}.csv")

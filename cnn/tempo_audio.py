@@ -12,6 +12,7 @@ Le calcul peut être interrompu et relancé : les chansons déjà traitées sont
 """
 
 import os
+import sys
 
 import librosa
 import numpy as np
@@ -30,7 +31,8 @@ def estimate_tempo(path):
 
 
 def main():
-    songs = pd.read_csv(SPLIT_FILE)
+    # séparation en argument (ex. Data/split_deezer_plus.csv) ; seules les chansons nouvelles sont calculées
+    songs = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else SPLIT_FILE)
     done = {}
     if os.path.exists(OUT_FILE):
         done = dict(pd.read_csv(OUT_FILE).itertuples(index=False, name=None))

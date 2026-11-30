@@ -116,7 +116,9 @@ class DeezerDataset(Dataset):
         self.songs = songs
         self.feature = feature
         os.makedirs(cache_dir, exist_ok=True)
-        cache = os.path.join(cache_dir, f"{feature}_{split}.pt")
+        stem = os.path.splitext(os.path.basename(split_file))[0]
+        suffixe = "" if stem == "split_deezer" else f"_{stem}"            # autre séparation = autre cache
+        cache = os.path.join(cache_dir, f"{feature}_{split}{suffixe}.pt")
 
         if os.path.exists(cache):
             data = torch.load(cache)

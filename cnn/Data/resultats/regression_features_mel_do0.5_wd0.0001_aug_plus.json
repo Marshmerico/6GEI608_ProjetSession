@@ -1,0 +1,74 @@
+{
+  "pmc": {
+    "couches": [
+      128,
+      64
+    ],
+    "alpha": 0.1,
+    "r2_validation": 0.5134176288145631
+  },
+  "test_r2_pmc": {
+    "danceability": 0.6118014634691689,
+    "energy": 0.8193764472593501,
+    "loudness": 0.8675305300039617,
+    "speechiness": 0.4909142903877235,
+    "acousticness": 0.7383374388953379,
+    "instrumentalness": 0.6142168297344172,
+    "liveness": -0.025312865921814476,
+    "valence": 0.5294456130950502,
+    "tempo": 0.11353334101324064
+  },
+  "test_r2_ridge": {
+    "danceability": 0.6370699482276504,
+    "energy": 0.832623676377118,
+    "loudness": 0.8443709325518973,
+    "speechiness": 0.48371581601914926,
+    "acousticness": 0.7392138505406226,
+    "instrumentalness": 0.6050558500788636,
+    "liveness": 0.03037132110313223,
+    "valence": 0.583540206619981,
+    "tempo": 0.14966279271089078
+  },
+  "test_erreur_moyenne": {
+    "danceability": 0.08789331206182234,
+    "energy": 0.08348278912218252,
+    "loudness": 1.9622108920130157,
+    "speechiness": 0.037239139617471724,
+    "acousticness": 0.12387990384997963,
+    "instrumentalness": 0.09817505494347598,
+    "liveness": 0.09222936505919656,
+    "valence": 0.13965553033560663,
+    "tempo": 21.42231672486997
+  },
+  "tempo": {
+    "source": "signal (librosa)",
+    "pmc_a_4pct": 0.19230769230769232,
+    "pmc_a_4pct_ou_octave": 0.19230769230769232,
+    "signal_r2": 0.23109159630303222,
+    "signal_a_4pct": 0.6483516483516484,
+    "signal_a_4pct_ou_octave": 0.8241758241758241,
+    "chansons_sans_tempo": 0
+  },
+  "features_knn_recommandees": [
+    "danceability",
+    "energy",
+    "loudness",
+    "speechiness",
+    "acousticness",
+    "instrumentalness",
+    "valence",
+    "tempo"
+  ],
+  "recommandation": {
+    "les 9": {
+      "p10_vraies": 0.2725274725274725,
+      "p10_predites": 0.2857142857142857,
+      "voisins_communs": 0.07087912087912088
+    },
+    "8, sans liveness": {
+      "p10_vraies": 0.2802197802197802,
+      "p10_predites": 0.2774725274725275,
+      "voisins_communs": 0.11043956043956045
+    }
+  }
+}

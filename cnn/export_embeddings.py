@@ -27,6 +27,15 @@ from cnn import CNNNetwork
 from deezer_dataset import DeezerDataset
 
 RESULTS_DIR = "Data/resultats"
+
+
+def features_spotify():
+    """Vraies features Spotify de toutes les chansons collectées : la liste d'origine,
+    plus les chansons supplémentaires si donnees_supplementaires.py a été utilisé."""
+    tables = [pd.read_csv("Data/chansons.csv", index_col=0)]
+    if os.path.exists("Data/chansons_supplementaires.csv"):
+        tables.append(pd.read_csv("Data/chansons_supplementaires.csv", index_col=0))
+    return pd.concat(tables, ignore_index=True).drop_duplicates("track_id")
 SPOTIFY_FEATURES = ["danceability", "energy", "loudness", "speechiness", "acousticness",
                     "instrumentalness", "liveness", "valence", "tempo"]
 
@@ -67,12 +76,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="mel_do0.5_wd0.0001_aug", help="nom de l'expérience dans Data/resultats")
     p.add_argument("--example", default="Blinding Lights", help="titre pour afficher des voisins")
+    p.add_argument("--split-file", default=None,
+                   help="séparation (par défaut : celle utilisée pour entraîner le modèle)")
     args = p.parse_args()
 
     meta_path = os.path.join(RESULTS_DIR, f"cnn_deezer_{args.model}.json")
     with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
     r = meta["reglages"]
+    split_file = args.split_file or r.get("split_file", "Data/split_deezer.csv")
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     # même architecture et mêmes poids qu'à l'entraînement
@@ -84,7 +96,7 @@ def main():
 
     frames, embeddings = [], []
     for split in ("train", "val", "test"):
-        ds = DeezerDataset(split, r["feature"])
+        ds = DeezerDataset(split, r["feature"], split_file=split_file)
         ds.normalize(meta["normalisation"]["mean"], meta["normalisation"]["std"])   # comme à l'entraînement
         embeddings.append(song_embeddings(model, ds, device))
         df = ds.songs[["track_id", "artist", "title", "genre", "label"]].copy()
@@ -112,7 +124,7 @@ def main():
     print(f"\nprecision@10 (genre), {len(test_idx)} chansons de test interrogées :")
     print(f"  embeddings CNN    : {precision_at_k(E, labels, test_idx):.1%}")
 
-    spotify = pd.read_csv("Data/chansons.csv", index_col=0).drop_duplicates("track_id")
+    spotify = features_spotify()
     feats = songs[["track_id"]].merge(spotify[["track_id"] + SPOTIFY_FEATURES], on="track_id", how="left")
     if feats[SPOTIFY_FEATURES].notna().all().all():
         S = feats[SPOTIFY_FEATURES].to_numpy(dtype=float)
