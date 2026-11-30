@@ -97,6 +97,8 @@ def main():
     # On les centre (moyenne de l'ENTRAÎNEMENT) avant de normaliser pour étaler les similarités.
     train_mean = E[songs["split"].to_numpy() == "train"].mean(axis=0)
     E = l2_normalize(E - train_mean)
+    # moyenne sauvegardée : nécessaire pour traiter une NOUVELLE chanson de la même façon (predire_chanson.py)
+    np.save(os.path.join(RESULTS_DIR, f"embeddings_{args.model}_centre.npy"), train_mean)
     assert len(songs) == len(E)
 
     out = pd.concat([songs, pd.DataFrame(E, columns=[f"e{i}" for i in range(E.shape[1])])], axis=1)
