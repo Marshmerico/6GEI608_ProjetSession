@@ -1,8 +1,8 @@
 """
 Export des embeddings du CNN : un vecteur de 128 valeurs par chanson, pour la recommandation (k-NN).
 
-    python export_embeddings.py                      # modèle Data/resultats/cnn_deezer_mel_do0.3.*
-    python export_embeddings.py --model mel_do0.5    # autre expérience
+    python export_embeddings.py                      # modèle final (mel_do0.5_wd0.0001_aug)
+    python export_embeddings.py --model mel_do0.3    # autre expérience
 
 Sortie : Data/resultats/embeddings_<modèle>.csv
     track_id, artist, title, genre, label, split, e0 ... e127
@@ -65,7 +65,7 @@ def precision_at_k(X, labels, query_idx, k=10):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="mel_do0.3", help="nom de l'expérience dans Data/resultats")
+    p.add_argument("--model", default="mel_do0.5_wd0.0001_aug", help="nom de l'expérience dans Data/resultats")
     p.add_argument("--example", default="Blinding Lights", help="titre pour afficher des voisins")
     args = p.parse_args()
 

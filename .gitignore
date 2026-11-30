@@ -6,9 +6,6 @@ __pycache__/
 # audio (non redistribuable) et caches régénérables
 cnn/Data/audio_deezer/
 cnn/Data/cache_deezer/
-cnn/Data/genres_original/
-
-venv/
 
 scripts/train_knn_test.py
 cnn/Data/audio_tests/

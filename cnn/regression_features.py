@@ -8,8 +8,8 @@ Cible   : danceability, energy, loudness, speechiness, acousticness,
 
 Les hyperparamètres du PMC sont choisis sur la VALIDATION ; le TEST n'est utilisé qu'une fois.
 
-    python regression_features.py                    # embeddings Data/resultats/embeddings_mel_do0.3.csv
-    python regression_features.py --model mel_do0.5  # autre expérience CNN
+    python regression_features.py                    # embeddings du modèle final
+    python regression_features.py --model mel_do0.3  # autre expérience CNN
 
 Tempo : s'il existe, Data/resultats/tempo_audio.csv (tempo_audio.py, détection des temps)
 remplace le tempo prédit par le PMC, qui est peu fiable.
@@ -103,7 +103,7 @@ def neighbours(Q, C, k=10, exclude=None):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="mel_do0.3", help="expérience CNN dont on prend les embeddings")
+    p.add_argument("--model", default="mel_do0.5_wd0.0001_aug", help="expérience CNN dont on prend les embeddings")
     args = p.parse_args()
 
     df, emb_cols = load_data(args.model)

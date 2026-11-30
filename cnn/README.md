@@ -1,64 +1,74 @@
 # Volet CNN — classification de genre sur spectrogrammes
 
-Toutes les commandes se lancent depuis ce dossier (`cnn/`).
+Toutes les commandes se lancent depuis ce dossier (`cnn/`). Installation : voir le `README.md` à la racine.
 
-## Installation
-
-```
-pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-```
-
-## Contenu
+## Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `collecte_deezer.py` | Télécharge les extraits Deezer de 30 s des chansons de `Data/chansons.csv` (copie de `data/playlist_2_curated.csv`) |
-| `deezer_dataset.py` | Séparation 80/10/10 par artiste (`Data/split_deezer.csv`), segments de 3 s, mel-spectrogrammes (96 bandes) |
-| `cnn.py` | Réseau CNN 2D (4 blocs conv, BatchNorm et Dropout en option) |
+| `collecte_deezer.py` | Télécharge les extraits Deezer de 30 s d'une liste de chansons (`Data/chansons.csv` par défaut) |
+| `deezer_dataset.py` | Séparation 80/10/10 par artiste (`Data/split_deezer.csv`), segments de 3 s, mel-spectrogrammes (96 bandes), cache |
+| `cnn.py` | Réseau CNN 2D : 4 blocs conv (BatchNorm et Dropout en option), méthode `embed` (128 valeurs) |
 | `cnn_train_deezer.py` | Entraînement, validation, arrêt anticipé, test, matrice de confusion (options : `--feature mfcc`, `--no-batchnorm`, `--dropout`, `--weight-decay`, `--augment`) |
-| `resume_resultats.py` | Tableau récapitulatif de toutes les expériences (`Data/resultats/resume.csv`) |
+| `resume_resultats.py` | Tableau de toutes les expériences (`Data/resultats/resume.csv`) |
 | `export_embeddings.py` | Embeddings du CNN : 128 valeurs par chanson (centrées, norme 1) |
 | `tempo_audio.py` | Tempo mesuré sur le signal (détection des temps, librosa) |
-| `regression_features.py` | PMC : embeddings -> 9 features Spotify, pour le k-NN de recommandation |
-| `cnn_train.py`, `gtzan_dataset.py`, `inference.py` | Prototype sur GTZAN (données GTZAN non incluses) |
+| `regression_features.py` | PMC : embeddings → 9 features de type Spotify, pour le k-NN |
+| `predire_chanson.py` | Analyse d'un fichier audio quelconque : genre, top 3, features (`--recommander` : k-NN) |
+| `evaluer_tests.py` | Évaluation sur les chansons jamais vues de `../data/manual_testing_samples.csv` |
+| `renommer_extraits.py` | Renomme des extraits de test en « Artiste - Titre.mp3 » |
+
+| Données | Contenu |
+|---|---|
+| `Data/chansons.csv` | Liste des 2 000 chansons (features Spotify, genre) utilisée pour la collecte |
 | `Data/collecte_log.csv` | Résultat de la collecte : 1 812 extraits valides (`ok`), 180 introuvables, 8 exclus |
 | `Data/split_deezer.csv` | Séparation commune entraînement / validation / test (1 449 / 181 / 182 chansons, aucun artiste partagé) |
-| `Data/resultats/` | Poids du meilleur modèle, résultats (json) et matrice de confusion |
+| `Data/collecte_tests_log.csv` | Collecte des chansons de test manuelles (86 extraits sur 100) |
+| `Data/resultats/` | Poids, résultats (json), matrices de confusion, embeddings et features du modèle final |
 
-## Utilisation
+L'audio (`Data/audio_deezer/`, `Data/audio_tests/`) et le cache (`Data/cache_deezer/`) ne sont pas dans le dépôt.
+
+## Chaîne complète
 
 ```
-python collecte_deezer.py          # ~15-20 min ; les MP3 vont dans Data/audio_deezer/ (non versionné)
-python deezer_dataset.py           # (re)crée la séparation et l'affiche
-python cnn_train_deezer.py         # mel-spectrogrammes ; options : --feature mfcc, --no-batchnorm, --dropout
-python export_embeddings.py        # embeddings du meilleur modèle
-python tempo_audio.py              # ~15 min, une seule fois
-python regression_features.py      # 9 features prédites -> Data/resultats/features_predites_<modèle>.csv
+python collecte_deezer.py                 # ~20 min ; MP3 dans Data/audio_deezer/
+python deezer_dataset.py                  # séparation par artiste
+python cnn_train_deezer.py --weight-decay 1e-4 --augment --dropout 0.5   # modèle final
+python resume_resultats.py
+python export_embeddings.py
+python tempo_audio.py                     # ~15 min, une fois
+python regression_features.py
+python evaluer_tests.py
 ```
 
-Pour le k-NN : utiliser `features_predites_<modèle>.csv` **sans la colonne liveness** (imprévisible depuis
-un extrait) ; le tempo y est mesuré sur le signal. Comparer les tempos après repliement dans [70, 140[ BPM
-(`fold_tempo`), car les détecteurs se trompent souvent d'un facteur 2.
+Le modèle final est `mel_do0.5_wd0.0001_aug` (mel-spectrogrammes, BatchNorm, dropout 0,5,
+weight decay 1e-4, SpecAugment) : c'est le meilleur en validation, et le modèle par défaut des scripts.
 
-L'audio (`Data/audio_deezer/`) et le cache des caractéristiques (`Data/cache_deezer/`) ne sont pas
-dans le dépôt : ils se régénèrent avec les commandes ci-dessus.
+## Résultats
 
-## Résultats (test, 182 chansons)
+Classification (test, 182 chansons d'artistes jamais vus à l'entraînement) :
 
-| Modèle | Par segment (3 s) | Par chanson (vote) |
+| Expérience | Par segment (3 s) | Par chanson (vote) |
 |---|---|---|
-| CNN, mel 96 bandes, BatchNorm, dropout 0,3 | 40,3 % | 52,7 % |
+| **Final : wd 1e-4 + SpecAugment + dropout 0,5** | **47,0 %** | **54,4 %** |
+| Référence : BatchNorm, dropout 0,3 | 40,3 % | 52,7 % |
+| MFCC au lieu du mel | 44,0 % | 51,1 % |
+| Weight decay seul | 42,3 % | 49,5 % |
+| SpecAugment seul | 43,4 % | 47,8 % |
+| Sans BatchNorm ni dropout | 40,1 % | 47,3 % |
 
-Recommandation (precision@10 de genre, chansons de test) : embeddings CNN 37,5 %, features Spotify 28,0 %, hasard 10 %.
+Chansons jamais vues (`manual_testing_samples`, 86 extraits) : 48,8 % de genre exact, 79,1 % dans le top 3.
 
-Prédiction des features (R², test) : loudness 0,88, energy 0,83, acousticness 0,77, instrumentalness 0,64,
-danceability 0,63, valence 0,53, speechiness 0,31, tempo 0,07 (PMC ; remplacé par le tempo mesuré), liveness ≈ 0.
+Recommandation (precision@10 de genre, test) : embeddings CNN 38,4 %, features Spotify 28,0 %, hasard 10 %.
+
+Prédiction des features (R², test) : loudness 0,85, energy 0,82, acousticness 0,74, danceability 0,63,
+instrumentalness 0,63, valence 0,56, speechiness 0,38, liveness ≈ 0 ; tempo mesuré sur le signal
+(65 % à ±4 %, 82 % en acceptant le double ou la moitié).
 
 ## Sources
 
-- Structure de départ de `cnn.py`, `gtzan_dataset.py`, `cnn_train.py` et `inference.py` :
-  EnrcDamn, *MusicGenreClassifier-PyTorch*, https://github.com/EnrcDamn/MusicGenreClassifier-PyTorch
-  (code modifié : CPU, softmax retiré, padding, segments de 3 s, validation, BatchNorm/Dropout).
+- Première version du réseau et du chargement audio inspirée de : EnrcDamn, *MusicGenreClassifier-PyTorch*,
+  https://github.com/EnrcDamn/MusicGenreClassifier-PyTorch (prototype sur GTZAN, retiré du dépôt depuis).
 - K. Choi, G. Fazekas, M. Sandler, « Explaining deep convolutional neural networks on music classification », arXiv:1607.02444, 2016.
 - M. Won et al., « Evaluation of CNN-based Automatic Music Tagging Models », arXiv:2006.00751, 2020.
+- D. S. Park et al., « SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition », Interspeech 2019.

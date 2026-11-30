@@ -26,10 +26,43 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from cnn import CNNNetwork
-from cnn_train import train_one_epoch, evaluate
 from deezer_dataset import DeezerDataset
 
 RESULTS_DIR = "Data/resultats"
+
+
+def train_one_epoch(model, data_loader, loss_fn, optimiser, device):
+    """Une époque d'entraînement ; renvoie la perte moyenne sur les lots."""
+    model.train()
+    total_loss = 0.0
+    for inputs, targets in data_loader:
+        inputs, targets = inputs.to(device), targets.to(device)
+        logits = model(inputs)
+        loss = loss_fn(logits, targets)
+        optimiser.zero_grad()
+        loss.backward()
+        optimiser.step()
+        total_loss += loss.item()
+    return total_loss / len(data_loader)
+
+
+def evaluate(model, data_loader, device):
+    """Précision par segment, et par chanson (vote : moyenne des probabilités des segments).
+    Le data_loader ne doit PAS être mélangé (shuffle=False)."""
+    model.eval()
+    all_probs, all_targets = [], []
+    with torch.no_grad():
+        for inputs, targets in data_loader:
+            all_probs.append(torch.softmax(model(inputs.to(device)), dim=1).cpu())
+            all_targets.append(targets)
+    probs = torch.cat(all_probs)
+    targets = torch.cat(all_targets)
+    segment_acc = (probs.argmax(dim=1) == targets).float().mean().item()
+
+    ds = data_loader.dataset
+    song_probs = torch.zeros(len(ds.song_labels), probs.shape[1]).index_add_(0, ds.song_ids, probs)
+    song_acc = (song_probs.argmax(dim=1) == ds.song_labels).float().mean().item()
+    return segment_acc, song_acc
 
 
 def song_predictions(model, data_loader, device):
