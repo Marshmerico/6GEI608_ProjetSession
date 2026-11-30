@@ -77,6 +77,7 @@ class AnalyseurChanson:
         return {
             "genre": self.genres[top[0]],
             "top3": [(self.genres[i], float(probs[i])) for i in top],
+            "probs": {g: float(pr) for g, pr in zip(self.genres, probs)},
             "features": features,
             "embedding": emb,
         }

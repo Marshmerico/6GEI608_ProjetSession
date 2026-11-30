@@ -9,3 +9,5 @@ pandas
 scikit-learn
 matplotlib
 librosa              # tempo par détection des temps (tempo_audio.py)
+streamlit            # interface de démo (app_demo.py)
+joblib

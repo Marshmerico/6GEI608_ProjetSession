@@ -1,0 +1,268 @@
+"""
+Démo du projet 6GEI608 : classification de genre (CNN) et recommandation (k-NN).
+
+Disposition :
+  - en haut à gauche, la playlist d'entrée : on ajoute des chansons avec « + »
+    (un MP3 quelconque, ou une recherche dans nos chansons) ;
+  - à droite, l'évaluation du CNN pour chaque chanson (genre prédit et features) ;
+  - « Recommander » + nombre de chansons ;
+  - en bas, la playlist recommandée : chanson, features, extrait de 30 s, lien Spotify.
+
+Catalogue de recommandation (barre latérale) :
+  - chansons collectées (par défaut) : 1 812 chansons, extraits locaux de cnn/Data/audio_deezer/ ;
+  - liste complète v2 : k-NN de scripts/train_knn.py (71 000 chansons, sans extrait).
+
+Lancement, depuis la racine du dépôt :
+    pip install streamlit
+    python -m streamlit run app_demo.py
+"""
+
+import os
+import sys
+import tempfile
+import urllib.parse
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CNN_DIR = os.path.join(ROOT, "cnn")
+sys.path.insert(0, CNN_DIR)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+os.chdir(ROOT)                                    # le k-NN de Thomas utilise des chemins relatifs à la racine
+
+import predire_chanson                            # noqa: E402  (volet CNN)
+from train_knn import FEATURES, GENRE_WEIGHT, recommendation   # noqa: E402  (volet k-NN)
+
+predire_chanson.RESULTS_DIR = os.path.join(CNN_DIR, "Data", "resultats")
+CATALOGUE_V2 = "data/playlist_1_full_regrouped_v2.csv"
+MAX_K = 20                                        # le k-NN de Thomas est ajusté avec 20 voisins
+LOGO = os.path.join(ROOT, "logo.png")             # facultatif : déposer une image logo.png à la racine
+
+
+# --------------------------------------------------------------------------- modèles et données
+
+@st.cache_resource(show_spinner="Chargement du CNN...")
+def analyseur():
+    return predire_chanson.AnalyseurChanson()
+
+
+def _resume(res):
+    res = dict(res)
+    res.pop("embedding", None)
+    return res
+
+
+@st.cache_data(show_spinner=False)
+def analyser_mp3(nom, contenu):
+    """Analyse d'un fichier déposé (mise en cache : une chanson n'est analysée qu'une fois)."""
+    with tempfile.NamedTemporaryFile(suffix=os.path.splitext(nom)[1] or ".mp3", delete=False) as f:
+        f.write(contenu)
+        chemin = f.name
+    try:
+        return _resume(analyseur().analyser(chemin))
+    finally:
+        os.remove(chemin)
+
+
+@st.cache_data(show_spinner=False)
+def analyser_fichier(chemin):
+    return _resume(analyseur().analyser(chemin))
+
+
+@st.cache_resource(show_spinner="Préparation du catalogue...")
+def catalogue_local():
+    """Chansons collectées (statut ok) : vraies features Spotify + chemin de l'extrait.
+    k-NN construit comme dans scripts/train_knn.py : features standardisées + genre one-hot pondéré, cosinus."""
+    log = pd.read_csv(os.path.join(CNN_DIR, "Data", "collecte_log.csv"))
+    log = log[log["statut"] == "ok"][["track_id", "fichier"]]
+    chansons = pd.read_csv(os.path.join(CNN_DIR, "Data", "chansons.csv"), index_col=0)
+    df = chansons.drop_duplicates("track_id").merge(log, on="track_id").reset_index(drop=True)
+    df["chemin"] = [os.path.join(CNN_DIR, os.path.normpath(f.replace("\\", "/"))) for f in df["fichier"]]
+    df = df[[os.path.exists(c) for c in df["chemin"]]].reset_index(drop=True)
+    df["etiquette"] = df["track_name"] + " - " + df["artists"].str.replace(";", ", ")
+
+    scaler = StandardScaler().fit(df[FEATURES])
+    encoder = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(df[["track_genre"]])
+    X = np.hstack([scaler.transform(df[FEATURES]), GENRE_WEIGHT * encoder.transform(df[["track_genre"]])])
+    nn = NearestNeighbors(n_neighbors=MAX_K + 10, metric="cosine").fit(X)
+    return df, scaler, encoder, nn
+
+
+def recommander_local(genre, features, k, exclure):
+    df, scaler, encoder, nn = catalogue_local()
+    q = np.hstack([scaler.transform(pd.DataFrame([features])[FEATURES]),
+                   GENRE_WEIGHT * encoder.transform(pd.DataFrame({"track_genre": [genre]}))])
+    distances, indices = nn.kneighbors(q)
+    res = df.loc[indices[0]].copy()
+    res["similarity"] = 1 - distances[0]
+    return res[~res["track_id"].isin(exclure)].head(k)    # sans les chansons déjà dans la playlist
+
+
+@st.cache_data(show_spinner=False)
+def recommander_v2(genre, features, k):
+    """k-NN de Thomas sur la liste complète v2 (mis en cache : il relit 71 000 chansons)."""
+    res, _, _ = recommendation(CATALOGUE_V2, "profil", "", genre, dict(features), k)
+    res["chemin"], res["track_id"] = None, None
+    return res
+
+
+def lien_spotify(titre, artistes, track_id=None):
+    if isinstance(track_id, str) and track_id:
+        return f"https://open.spotify.com/track/{track_id}"
+    return "https://open.spotify.com/search/" + urllib.parse.quote(f"{titre} {artistes.split(';')[0]}")
+
+
+def resume_features(f):
+    return (f"énergie {f['energy']:.2f} · danse {f['danceability']:.2f} · "
+            f"valence {f['valence']:.2f} · tempo {f['tempo']:.0f}")
+
+
+# --------------------------------------------------------------------------- état
+
+st.set_page_config(page_title="Recommandation musicale", page_icon="🎵", layout="wide")
+# Police Plus Jakarta Sans : déjà réglée dans .streamlit/config.toml ; ce CSS sert de filet
+# de sécurité pour les versions de Streamlit qui ne lisent pas la police du thème.
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    /* sélecteurs ciblés : un sélecteur trop large remplacerait aussi la police des icônes */
+    html, body, p, li, label, h1, h2, h3, h4, button, input, textarea {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+ss = st.session_state
+ss.setdefault("playlist", [])          # chansons d'entrée : {cle, nom, track_id, analyse, audio}
+ss.setdefault("upload_key", 0)
+ss.setdefault("recommandations", None)
+
+
+def ajouter(entree):
+    if entree["cle"] not in {c["cle"] for c in ss.playlist}:
+        ss.playlist.append(entree)
+        ss.recommandations = None
+
+
+# --------------------------------------------------------------------------- en-tête
+
+col_titre, col_logo = st.columns([5, 1], vertical_alignment="center")
+col_titre.title("Recommandation musicale")
+col_titre.caption("6GEI608 - CNN sur mel-spectrogrammes + k-NN sur features audio")
+with col_logo:
+    if os.path.exists(LOGO):
+        st.image(LOGO, width=110)
+    else:
+        st.markdown("<div style='font-size:64px;text-align:center'>🎵</div>", unsafe_allow_html=True)
+
+with st.sidebar:
+    source = st.radio("Catalogue de recommandation",
+                      ["Chansons collectées (extraits locaux)", "Liste complète v2 (71 000 chansons)"])
+
+# --------------------------------------------------------------------------- playlist d'entrée + évaluation
+
+col_entree, col_eval = st.columns([3, 2])
+
+with col_entree:
+    st.subheader("Playlist d'entrée")
+    with st.container(border=True):
+        if not ss.playlist:
+            st.caption("Aucune chanson. Ajoutez-en avec « + ».")
+        for i, c in enumerate(ss.playlist):
+            ci, cg, cx = st.columns([6, 3, 1], vertical_alignment="center")
+            ci.markdown(f"**{c['nom']}**")
+            cg.caption(c["analyse"]["genre"])
+            if cx.button("✕", key=f"retirer_{c['cle']}", help="Retirer"):
+                ss.playlist.pop(i)
+                ss.recommandations = None
+                st.rerun()
+
+        with st.popover("➕ Ajouter une chanson"):
+            onglet_mp3, onglet_recherche = st.tabs(["Fichier MP3", "Rechercher dans nos chansons"])
+            with onglet_mp3:
+                fichier = st.file_uploader("Fichier audio", type=["mp3", "wav", "flac", "ogg"],
+                                           key=f"upload_{ss.upload_key}", label_visibility="collapsed")
+                if fichier is not None:
+                    contenu = fichier.getvalue()
+                    with st.spinner(f"Analyse de {fichier.name}..."):
+                        analyse = analyser_mp3(fichier.name, contenu)
+                    ajouter({"cle": f"mp3:{fichier.name}:{len(contenu)}", "nom": fichier.name,
+                             "track_id": os.path.splitext(fichier.name)[0], "analyse": analyse,
+                             "audio": contenu})
+                    ss.upload_key += 1                  # vide le sélecteur de fichier
+                    st.rerun()
+            with onglet_recherche:
+                df = catalogue_local()[0]
+                choix = st.selectbox("Chanson", df["etiquette"].tolist(), index=None,
+                                     placeholder="Tapez un titre ou un artiste...",
+                                     label_visibility="collapsed")
+                if choix is not None and st.button("Ajouter", type="primary"):
+                    ligne = df[df["etiquette"] == choix].iloc[0]
+                    with st.spinner(f"Analyse de {choix}..."):
+                        analyse = analyser_fichier(ligne["chemin"])
+                    ajouter({"cle": f"cat:{ligne['track_id']}", "nom": choix, "track_id": ligne["track_id"],
+                             "analyse": analyse, "audio": ligne["chemin"]})
+                    st.rerun()
+
+    col_btn, col_nb = st.columns([3, 1], vertical_alignment="bottom")
+    recommander = col_btn.button("Recommander", type="primary", width="stretch", disabled=not ss.playlist)
+    nb = col_nb.number_input("Nb chansons", min_value=1, max_value=MAX_K, value=10, step=1)
+
+with col_eval:
+    st.subheader("Évaluation du CNN")
+    with st.container(height=420, border=True):
+        if not ss.playlist:
+            st.caption("Le genre prédit et les features de chaque chanson apparaîtront ici.")
+        for c in ss.playlist:
+            a = c["analyse"]
+            st.markdown(f"**{c['nom']}**")
+            st.audio(c["audio"])
+            for g, proba in a["top3"]:
+                st.progress(proba, text=f"{g} - {proba:.0%}")
+            tableau = pd.DataFrame({"feature": list(a["features"]), "valeur": list(a["features"].values())})
+            st.dataframe(tableau.round(3), hide_index=True, width="stretch")
+            st.divider()
+
+# --------------------------------------------------------------------------- recommandations
+
+if recommander and ss.playlist:
+    features = pd.DataFrame([c["analyse"]["features"] for c in ss.playlist]).mean().to_dict()
+    probs = pd.DataFrame([c["analyse"]["probs"] for c in ss.playlist]).mean()
+    genre = probs.idxmax()
+    with st.spinner("Recherche des chansons les plus proches..."):
+        if source.startswith("Chansons collectées"):
+            res = recommander_local(genre, features, int(nb), {c["track_id"] for c in ss.playlist})
+        else:
+            res = recommander_v2(genre, tuple(sorted(features.items())), int(nb))
+    ss.recommandations = {"res": res, "genre": genre, "proba": float(probs.max()), "n": len(ss.playlist)}
+
+st.divider()
+st.subheader("Playlist recommandée")
+reco = ss.recommandations
+if reco is None:
+    st.caption("Ajoutez des chansons puis cliquez sur « Recommander ».")
+else:
+    st.write(f"Profil : **{reco['genre']}** ({reco['proba']:.0%}), calculé sur {reco['n']} chanson(s).")
+    largeurs = [4, 4, 4, 1]
+    entetes = st.columns(largeurs)
+    for col, texte in zip(entetes, ["Chanson", "Features", "Extrait 30 s", "Lien Spotify"]):
+        col.markdown(f"**{texte}**")
+    for rang, row in enumerate(reco["res"].itertuples(), 1):
+        c_chanson, c_feat, c_audio, c_lien = st.columns(largeurs, vertical_alignment="center")
+        c_chanson.markdown(f"**{rang}. {row.track_name}**  \n{row.artists.replace(';', ', ')} - *{row.track_genre}*  \n"
+                           f"similarité {row.similarity:.3f}")
+        if all(hasattr(row, f) for f in FEATURES):
+            c_feat.caption(resume_features({f: getattr(row, f) for f in FEATURES}))
+        else:
+            c_feat.caption("-")
+        if row.chemin:
+            c_audio.audio(row.chemin)
+        else:
+            c_audio.caption("Pas d'extrait local")
+        c_lien.link_button("Spotify", lien_spotify(row.track_name, row.artists, row.track_id))

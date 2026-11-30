@@ -1,0 +1,11 @@
+# Palette de l'interface (6GEI608)
+[theme]
+base = "dark"
+primaryColor = "#D83F87"              # rose : boutons, barres de progression, curseurs
+backgroundColor = "#2A1B3D"           # violet très foncé : fond de page
+secondaryBackgroundColor = "#44318D"  # indigo : barre latérale, champs, panneaux
+textColor = "#A4B3B6"                 # gris bleuté : texte
+
+# Police : Plus Jakarta Sans (Google Fonts), pour le texte et les titres
+font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
