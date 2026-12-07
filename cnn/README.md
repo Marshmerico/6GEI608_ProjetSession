@@ -17,6 +17,9 @@ Toutes les commandes se lancent depuis ce dossier (`cnn/`). Installation : voir 
 | `predire_chanson.py` | Analyse d'un fichier audio quelconque : genre, top 3, features (`--recommander` : k-NN) |
 | `evaluer_tests.py` | Évaluation sur les chansons jamais vues de `../data/manual_testing_samples.csv` |
 | `renommer_extraits.py` | Renomme des extraits de test en « Artiste - Titre.mp3 » |
+| `donnees_supplementaires.py` | Agrandit l'entraînement (listes v3) sans toucher à la validation ni au test |
+| `ensemble.py` | Moyenne ± écart-type de plusieurs entraînements, et ensemble (moyenne des probabilités) |
+| `pipeline.py` | Séquence complète sans intervention : données supplémentaires, entraînements, évaluations |
 
 | Données | Contenu |
 |---|---|
@@ -57,7 +60,18 @@ Classification (test, 182 chansons d'artistes jamais vus à l'entraînement) :
 | SpecAugment seul | 43,4 % | 47,8 % |
 | Sans BatchNorm ni dropout | 40,1 % | 47,3 % |
 
-Chansons jamais vues (`manual_testing_samples`, 86 extraits) : 48,8 % de genre exact, 79,1 % dans le top 3.
+Plusieurs graines (même configuration finale, même test) et ensembles :
+
+| Entraînement | Graines | Par chanson | Par segment | Ensemble (chansons / segments) |
+|---|---|---|---|---|
+| 1 449 chansons (actuel) | 3 | 53,1 % ± 1,4 | 46,6 % ± 0,8 | 53,8 % / 49,8 % |
+| 3 068 chansons (agrandi, `_plus`) | 2 | 55,5 % ± 3,9 | 47,2 % ± 0,3 | 55,5 % / 47,9 % |
+
+Doubler l'entraînement ne donne qu'un gain de 1 à 2 points, dans la variation entre graines :
+la quantité de données n'est pas le facteur limitant.
+
+Chansons jamais vues (`manual_testing_samples`, 86 extraits) : 48,8 % de genre exact, 79,1 % dans le top 3
+(modèle agrandi : 48,8 % et 77,9 %).
 
 Recommandation (precision@10 de genre, test) : embeddings CNN 38,4 %, features Spotify 28,0 %, hasard 10 %.
 
