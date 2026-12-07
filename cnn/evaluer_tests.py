@@ -7,6 +7,7 @@ comparés aux vraies étiquettes et aux vraies features Spotify.
 
     python evaluer_tests.py
     python evaluer_tests.py --model mel_do0.3
+    python evaluer_tests.py --log Data/collecte_tests10_log.csv --samples Data/tests_10.csv --nom tests_10
 
 Sorties (Data/resultats/) :
     tests_manuels_<modèle>.csv     une ligne par chanson : vrai genre, genre prédit, top 3, features
@@ -33,11 +34,14 @@ RESULTS_DIR = "Data/resultats"
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--log", default=LOG, help="log de collecte des extraits à évaluer")
+    p.add_argument("--samples", default=SAMPLES, help="liste d'origine (vraies features Spotify)")
+    p.add_argument("--nom", default="tests_manuels", help="préfixe des fichiers de sortie")
     args = p.parse_args()
 
-    log = pd.read_csv(LOG)
+    log = pd.read_csv(args.log)
     log = log[log["statut"] == "ok"].reset_index(drop=True)
-    vraies = pd.read_csv(SAMPLES).drop_duplicates("track_id").set_index("track_id")
+    vraies = pd.read_csv(args.samples).drop_duplicates("track_id").set_index("track_id")
     analyseur = AnalyseurChanson(args.model)
     genres = analyseur.genres
 
@@ -58,7 +62,7 @@ def main():
 
     df = pd.DataFrame(lignes)
     n = len(df)
-    print(f"\n{n} chansons jamais vues (sur 100 ; les autres sont introuvables sur Deezer)")
+    print(f"\n{n} chansons jamais vues (extraits trouvés sur Deezer)")
     print(f"  genre exact      : {df['correct'].mean():.1%}  ({df['correct'].sum()}/{n})")
     print(f"  dans le top 3    : {df['dans_top3'].mean():.1%}")
     print(f"  hasard           : {1 / len(genres):.1%}")
@@ -82,13 +86,13 @@ def main():
             print(f"  {f:18s} {r2_score(y, yh):6.2f}")
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    out_csv = os.path.join(RESULTS_DIR, f"tests_manuels_{args.model}.csv")
+    out_csv = os.path.join(RESULTS_DIR, f"{args.nom}_{args.model}.csv")
     df.to_csv(out_csv, index=False, float_format="%.4f")
     idx = {g: i for i, g in enumerate(genres)}
     import torch
     cm = confusion_matrix(torch.tensor([idx[g] for g in df["genre_predit"]]),
                           torch.tensor([idx[g] for g in df["vrai_genre"]]), len(genres))
-    out_png = os.path.join(RESULTS_DIR, f"tests_manuels_{args.model}.png")
+    out_png = os.path.join(RESULTS_DIR, f"{args.nom}_{args.model}.png")
     save_confusion(cm, genres, f"Chansons jamais vues ({n}) : {df['correct'].mean():.1%}", out_png)
     print(f"\n-> {out_csv}\n-> {out_png}")
 

@@ -1,0 +1,11 @@
+track_id,artists,album_name,track_name,popularity,duration_ms,explicit,danceability,energy,key,loudness,mode,speechiness,acousticness,instrumentalness,liveness,valence,tempo,time_signature,track_genre,original_genre,previous_track_genre,review_flag
+7zo05whm8LBnnt1dG979ov,Wolfgang Amadeus Mozart;Wiener Mozart Ensemble;Willi Boskovsky,Mozart - A Classical Dawn,"Six German Dances, K.571: No. 5 in B Flat Major",3,92000,False,0.539,0.158,10,-15.544,1,0.0356,0.976,0.498,0.151,0.685,88.18,3,Classical & Instrumental,classical,Classical & Instrumental,False
+5sx9hOWgRSJvfYpk1i0RQ6,Nickel Creek,This Side,Speak,29,241348,False,0.687,0.378,11,-13.338,1,0.0336,0.822,0.00981,0.109,0.584,96.077,4,Country & Folk,bluegrass,Country & Folk,False
+3YAounhJSN3kSUrzu6PPJX,David Guetta;Becky Hill;Ella Henderson,Pop Brandneu,Crazy What Love Can Do,0,169756,False,0.601,0.713,4,-3.758,0,0.0449,0.0282,0.0,0.158,0.464,122.872,4,Electronic & Dance,edm,Electronic & Dance,False
+0t1CW2tjQq45DEdo7thJo1,Burna Boy,Hip Hop & R'n'B,Last Last,0,172342,False,0.795,0.565,3,-4.457,0,0.0948,0.131,0.0,0.0802,0.55,87.925,4,Hip-Hop & Rap,dance,Hip-Hop & Rap,False
+2tH28YyKYOldxhuBHoI79M,"Grover Washington, Jr.;Bill Withers",Lean on Me: The Best of Bill Withers,Just the Two of Us (feat. Bill Withers),66,237373,False,0.793,0.386,10,-13.413,0,0.0819,0.597,0.31,0.0775,0.584,95.819,4,Jazz & Blues,jazz,Jazz & Blues,False
+6rPO02ozF3bM7NnOV4h6s2,Luis Fonsi;Daddy Yankee;Justin Bieber,Despacito Feat. Justin Bieber (Remix),Despacito - Remix,72,228826,False,0.653,0.816,2,-4.353,1,0.167,0.228,0.0,0.0967,0.816,178.085,4,Latin,latin,Latin,False
+0MSAWjq5aWfTUNL9hv7Epd,Sandra,18 Greatest Hits,In The Heat Of The Night,57,301933,False,0.636,0.913,0,-8.838,1,0.0311,0.00257,0.106,0.194,0.698,123.28,4,Pop,synth-pop,Pop,False
+1IyD2Apaj1qmcIxzSjeTHl,GASHI,Sleeping On My Left,Sleeping On My Left,56,156844,True,0.631,0.806,9,-4.356,1,0.0468,0.176,0.0,0.453,0.318,151.837,5,"R&B, Soul & Funk",soul,"R&B, Soul & Funk",False
+4s2lircadR1O7vCZjMMJCf,Gyptian,"Sex, Love & Reggae",Wine Slow,52,153884,False,0.608,0.568,8,-8.185,1,0.349,0.73,0.0,0.191,0.47,119.841,5,Reggae & World,dancehall,Reggae & World,False
+326CApbERCzytu8gmUC3Hb,Dead By Sunrise,Out Of Ashes,Too Late,52,179760,False,0.407,0.875,9,-4.841,0,0.0433,0.0234,0.0,0.144,0.483,164.926,4,Rock & Metal,grunge,Rock & Metal,False

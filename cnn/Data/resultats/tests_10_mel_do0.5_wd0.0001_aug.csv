@@ -1,0 +1,9 @@
+track_id,artiste,titre,vrai_genre,genre_predit,correct,dans_top3,top3,pred_danceability,pred_energy,pred_loudness,pred_speechiness,pred_acousticness,pred_instrumentalness,pred_liveness,pred_valence,pred_tempo
+5sx9hOWgRSJvfYpk1i0RQ6,Nickel Creek,Speak,Country & Folk,Country & Folk,True,True,Country & Folk 22% | Pop 18% | Latin 14%,0.6169,0.5021,-10.8998,0.0599,0.5907,0.0365,0.0885,0.4540,97.5088
+3YAounhJSN3kSUrzu6PPJX,David Guetta,Crazy What Love Can Do,Electronic & Dance,Electronic & Dance,True,True,Electronic & Dance 83% | Latin 6% | Pop 6%,0.7898,0.8723,-2.1560,0.0566,0.0444,-0.0443,0.1496,0.7930,123.0469
+0t1CW2tjQq45DEdo7thJo1,Burna Boy,Last Last,Hip-Hop & Rap,Reggae & World,False,True,Reggae & World 85% | Latin 7% | Hip-Hop & Rap 5%,0.7283,0.6549,-6.6845,0.1030,0.2173,0.1007,0.1578,0.4307,117.4538
+4s2lircadR1O7vCZjMMJCf,Gyptian,Wine Slow,Reggae & World,Reggae & World,True,True,Reggae & World 34% | Rock & Metal 14% | Pop 13%,0.7638,0.6912,-6.5728,0.1090,0.3025,-0.0022,0.1024,0.6234,120.1853
+6rPO02ozF3bM7NnOV4h6s2,Luis Fonsi,Despacito - Remix,Latin,Latin,True,True,Latin 61% | Reggae & World 18% | Hip-Hop & Rap 9%,0.7027,0.6911,-5.5904,0.1093,0.1619,-0.0559,0.1719,0.7525,89.1029
+0MSAWjq5aWfTUNL9hv7Epd,Sandra,In The Heat Of The Night,Pop,Rock & Metal,False,False,"Rock & Metal 38% | Jazz & Blues 28% | R&B, Soul & Funk 17%",0.5789,0.7227,-9.6560,0.0362,0.1655,0.0290,0.2005,0.5449,123.0469
+5e8yGIFZEt73yKPMLiKHKo,Prince of Falls,Marlboro,"R&B, Soul & Funk",Classical & Instrumental,False,False,Classical & Instrumental 40% | Hip-Hop & Rap 33% | Pop 8%,0.4095,0.1806,-26.0603,0.1326,0.7167,0.8796,0.1859,0.1080,89.1029
+326CApbERCzytu8gmUC3Hb,Dead By Sunrise,Too Late,Rock & Metal,Rock & Metal,True,True,Rock & Metal 46% | Country & Folk 19% | Latin 11%,0.4975,0.7363,-7.7742,0.0189,0.1921,-0.0269,0.1510,0.4633,166.7087

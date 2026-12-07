@@ -1,0 +1,73 @@
+{
+  "pmc": {
+    "couches": [
+      128
+    ],
+    "alpha": 0.1,
+    "r2_validation": 0.5502039579107286
+  },
+  "test_r2_pmc": {
+    "danceability": 0.6371105026361765,
+    "energy": 0.8148828918073836,
+    "loudness": 0.8340708904021339,
+    "speechiness": 0.4557517861301337,
+    "acousticness": 0.7381760799626569,
+    "instrumentalness": 0.7069374000396337,
+    "liveness": -0.11045410922602339,
+    "valence": 0.5625739968782875,
+    "tempo": 0.04839707240855462
+  },
+  "test_r2_ridge": {
+    "danceability": 0.6549368149902832,
+    "energy": 0.8103049916994275,
+    "loudness": 0.8149947754391553,
+    "speechiness": 0.4528735867244882,
+    "acousticness": 0.7377277307071193,
+    "instrumentalness": 0.6446818362825117,
+    "liveness": 0.03307166805418904,
+    "valence": 0.6195779272529534,
+    "tempo": 0.1402187143472915
+  },
+  "test_erreur_moyenne": {
+    "danceability": 0.07892978969399521,
+    "energy": 0.0824925476824207,
+    "loudness": 1.9547774980576722,
+    "speechiness": 0.03845115786943825,
+    "acousticness": 0.12523905994320678,
+    "instrumentalness": 0.1038523365710555,
+    "liveness": 0.0944354635688569,
+    "valence": 0.13507847691116207,
+    "tempo": 20.936394635220502
+  },
+  "tempo": {
+    "source": "signal (librosa)",
+    "pmc_a_4pct": 0.18235294117647058,
+    "pmc_a_4pct_ou_octave": 0.18235294117647058,
+    "signal_r2": 0.3327574936483416,
+    "signal_a_4pct": 0.6617647058823529,
+    "signal_a_4pct_ou_octave": 0.8147058823529412,
+    "chansons_sans_tempo": 0
+  },
+  "features_knn_recommandees": [
+    "danceability",
+    "energy",
+    "loudness",
+    "speechiness",
+    "acousticness",
+    "instrumentalness",
+    "valence",
+    "tempo"
+  ],
+  "recommandation": {
+    "les 9": {
+      "p10_vraies": 0.2688235294117647,
+      "p10_predites": 0.2741176470588235,
+      "voisins_communs": 0.085
+    },
+    "8, sans liveness": {
+      "p10_vraies": 0.27294117647058824,
+      "p10_predites": 0.28058823529411764,
+      "voisins_communs": 0.11029411764705882
+    }
+  }
+}

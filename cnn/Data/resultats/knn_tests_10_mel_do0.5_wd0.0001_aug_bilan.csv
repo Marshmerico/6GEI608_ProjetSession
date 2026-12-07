@@ -1,0 +1,11 @@
+chanson,vrai_genre,genre_A,similarite_A,genre_predit,genre_B,similarite_B,recouvrement
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",Classical & Instrumental,0.9000,0.9554,,,,
+Nickel Creek - Speak,Country & Folk,1.0000,0.9820,Country & Folk,1.0000,0.9580,0.1000
+David Guetta - Crazy What Love Can Do,Electronic & Dance,1.0000,0.9640,Electronic & Dance,1.0000,0.9798,0.0000
+Burna Boy - Last Last,Hip-Hop & Rap,0.9000,0.9426,Reggae & World,0.0000,0.9399,0.0000
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",Jazz & Blues,0.4000,0.9043,,,,
+Luis Fonsi - Despacito - Remix,Latin,1.0000,0.9785,Latin,1.0000,0.9471,0.0000
+Sandra - In The Heat Of The Night,Pop,1.0000,0.9219,Rock & Metal,0.0000,0.8981,0.0000
+GASHI - Sleeping On My Left,"R&B, Soul & Funk",0.1000,0.9044,,,,
+Gyptian - Wine Slow,Reggae & World,0.7000,0.9723,Reggae & World,1.0000,0.9557,0.0000
+Dead By Sunrise - Too Late,Rock & Metal,1.0000,0.9875,Rock & Metal,1.0000,0.9449,0.0000
