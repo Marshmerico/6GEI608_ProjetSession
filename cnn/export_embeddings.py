@@ -33,7 +33,8 @@ def features_spotify():
     """Vraies features Spotify de toutes les chansons collectées : la liste d'origine,
     plus les chansons supplémentaires et la liste v4 si elles existent."""
     tables = [pd.read_csv(f, index_col=0) for f in
-              ("Data/chansons.csv", "Data/chansons_supplementaires.csv", "Data/chansons_v4.csv")
+              ("Data/chansons.csv", "Data/chansons_supplementaires.csv", "Data/chansons_v4.csv",
+               "Data/chansons_v5.csv")
               if os.path.exists(f)]
     return pd.concat(tables, ignore_index=True).drop_duplicates("track_id")
 SPOTIFY_FEATURES = ["danceability", "energy", "loudness", "speechiness", "acousticness",

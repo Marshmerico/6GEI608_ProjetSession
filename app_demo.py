@@ -20,10 +20,14 @@ Lancement, depuis la racine du dépôt :
 """
 
 import os
+import re
 import sys
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 import tempfile
 import urllib.parse
 
+import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -111,20 +115,58 @@ def chansons_test():
     return df
 
 
-def recommander_local(genre, features, k, exclure):
+def cle_chanson(titre, artistes):
+    """Même chanson malgré les variantes du catalogue : « Titre (feat. X) - Remastered », accents,
+    casse… -> « titre|premier artiste »."""
+    def norm(t):
+        t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()
+        t = re.sub(r"\(.*?\)|\[.*?\]| - .*$", "", t)
+        return re.sub(r"[^a-z0-9]", "", t)
+    return norm(titre) + "|" + norm(str(artistes).split(";")[0].split(",")[0])
+
+
+def filtrer(res, k):
+    """Retire les chansons de la playlist d'entrée et les doublons (même titre, même artiste)."""
+    entree = {c["cle_chanson"] for c in ss.playlist if c.get("cle_chanson")}
+    cles = [cle_chanson(t, a) for t, a in zip(res["track_name"], res["artists"])]
+    garder = [c not in entree and c not in cles[:i] for i, c in enumerate(cles)]
+    return res[garder].head(k)
+
+
+def partie_genre(encoder, probs):
+    """Partie « genre » de la requête : les probabilités du CNN (genre souple) plutôt que le seul
+    genre gagnant. Une chanson nette reste dans son genre ; une chanson ambiguë reçoit un mélange
+    des genres hésités, et une erreur du CNN ne fausse plus toute la playlist."""
+    return np.array([[probs.get(g, 0.0) for g in encoder.categories_[0]]])
+
+
+def recommander_local(probs, features, k, exclure):
     df, scaler, encoder, nn = catalogue_local()
     q = np.hstack([scaler.transform(pd.DataFrame([features])[FEATURES]),
-                   GENRE_WEIGHT * encoder.transform(pd.DataFrame({"track_genre": [genre]}))])
+                   GENRE_WEIGHT * partie_genre(encoder, probs)])
     distances, indices = nn.kneighbors(q)
     res = df.loc[indices[0]].copy()
     res["similarity"] = 1 - distances[0]
-    return res[~res["track_id"].isin(exclure)].head(k)    # sans les chansons déjà dans la playlist
+    return res[~res["track_id"].isin(exclure)].head(k)       # sans les chansons déjà dans la playlist
 
 
-@st.cache_data(show_spinner=False)
-def recommander_complet(genre, features, k):
-    """k-NN de Thomas sur la liste complète (mis en cache : il relit tout le catalogue)."""
-    res, _, _ = recommendation(CATALOGUE, "profil", "", genre, dict(features), k)
+@st.cache_resource(show_spinner="Chargement du catalogue complet...")
+def catalogue_complet():
+    """Index k-NN de Thomas (knn_model.pkl) et la standardisation / l'encodage du genre qu'il
+    utilise, reconstruits comme dans recommendation() de scripts/train_knn.py."""
+    df = pd.read_csv(CATALOGUE).drop_duplicates(["track_name", "artists"]).reset_index(drop=True)
+    scaler = StandardScaler().fit(df[FEATURES])
+    encoder = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(df[["track_genre"]])
+    return df, scaler, encoder, joblib.load("knn_model.pkl")
+
+
+def recommander_complet(probs, features, k):
+    df, scaler, encoder, nn = catalogue_complet()
+    q = np.hstack([scaler.transform(pd.DataFrame([features])[FEATURES]),
+                   GENRE_WEIGHT * partie_genre(encoder, probs)])
+    distances, indices = nn.kneighbors(q, n_neighbors=k)
+    res = df.loc[indices[0], ["track_name", "artists", "track_genre", *FEATURES]].copy()
+    res["similarity"] = 1 - distances[0]
     res["chemin"], res["track_id"] = None, None
     return res
 
@@ -268,7 +310,10 @@ with col_entree:
                     contenu = fichier.getvalue()
                     with st.spinner(f"Analyse de {fichier.name}..."):
                         analyse = analyser_mp3(fichier.name, contenu)
+                    base = os.path.splitext(fichier.name)[0]          # « Artiste - Titre.mp3 » si possible
+                    artiste, _, titre = base.partition(" - ")
                     ajouter({"cle": f"mp3:{fichier.name}:{len(contenu)}", "nom": fichier.name,
+                             "cle_chanson": cle_chanson(titre, artiste) if titre else None,
                              "track_id": os.path.splitext(fichier.name)[0], "analyse": analyse,
                              "audio": contenu})
                     ss.upload_key += 1                  # vide le sélecteur de fichier
@@ -283,6 +328,7 @@ with col_entree:
                     with st.spinner(f"Analyse de {choix}..."):
                         analyse = analyser_fichier(ligne["chemin"])
                     ajouter({"cle": f"cat:{ligne['track_id']}", "nom": choix, "track_id": ligne["track_id"],
+                             "cle_chanson": cle_chanson(ligne["track_name"], ligne["artists"]),
                              "analyse": analyse, "audio": ligne["chemin"]})
                     st.rerun()
             with onglet_tests:
@@ -307,6 +353,7 @@ with col_entree:
                         suffixe = " (vraies features)" if isole else ""
                         ajouter({"cle": f"test{'v' if isole else ''}:{t['track_id']}",
                                  "nom": t["etiquette"] + suffixe, "track_id": t["track_id"],
+                                 "cle_chanson": cle_chanson(t["track_name"], t["artists"]),
                                  "analyse": analyse, "audio": t["chemin"]})
                         st.rerun()
 
@@ -331,24 +378,46 @@ with col_eval:
 
 # --------------------------------------------------------------------------- recommandations
 
+def melanger(listes):
+    """Alterne les listes de candidats (1er de chaque liste, puis 2e, …) : chaque chanson d'entrée
+    a sa part de la playlist, au lieu d'une moyenne des profils qui ne ressemble à aucune."""
+    rangs = [l.assign(_rang=range(len(l)), _source=j) for j, l in enumerate(listes)]
+    melange = pd.concat(rangs).sort_values(["_rang", "_source"], kind="stable")
+    return melange.drop(columns=["_rang", "_source"]).reset_index(drop=True)
+
+
 if recommander and ss.playlist:
-    features = pd.DataFrame([c["analyse"]["features"] for c in ss.playlist]).mean().to_dict()
-    probs = pd.DataFrame([c["analyse"]["probs"] for c in ss.playlist]).mean()
-    genre = probs.idxmax()
     with st.spinner("Recherche des chansons les plus proches..."):
-        if source.startswith("Chansons collectées"):
-            res = recommander_local(genre, features, int(nb), {c["track_id"] for c in ss.playlist})
-        else:
-            res = recommander_complet(genre, tuple(sorted(features.items())), int(nb))
-    ss.recommandations = {"res": res, "genre": genre, "proba": float(probs.max()), "n": len(ss.playlist)}
+        listes = []
+        for c in ss.playlist:                   # une requête par chanson d'entrée
+            a = c["analyse"]
+            if source.startswith("Chansons collectées"):
+                listes.append(recommander_local(a["probs"], a["features"], MAX_K,
+                                                {x["track_id"] for x in ss.playlist}))
+            else:
+                listes.append(recommander_complet(a["probs"], a["features"], MAX_K))
+        res = filtrer(melanger(listes), int(nb))
+    profils = [f"{c['analyse']['genre']} ({max(c['analyse']['probs'].values()):.0%})" for c in ss.playlist]
+    ss.recommandations = {"res": res, "profils": profils}
 
 st.divider()
-st.subheader("Playlist recommandée")
 reco = ss.recommandations
+c_titre, c_tout = st.columns([3, 1], vertical_alignment="bottom")
+c_titre.subheader("Playlist recommandée")
+if reco is not None:
+    a_charger = [(r.track_name, r.artists) for r in reco["res"].itertuples()
+                 if not r.chemin and (r.track_name, r.artists) not in ss.extraits]
+    if c_tout.button("▶ Charger tous les extraits", width="stretch", disabled=not a_charger):
+        with st.spinner(f"Recherche de {len(a_charger)} extraits sur Deezer..."):
+            with ThreadPoolExecutor(max_workers=5) as pool:   # quelques recherches à la fois
+                urls = list(pool.map(lambda c: extrait_deezer(*c), a_charger))
+        ss.extraits.update(zip(a_charger, urls))
+        st.rerun()
 if reco is None:
     st.caption("Ajoutez des chansons puis cliquez sur « Recommander ».")
 else:
-    st.write(f"Profil : **{reco['genre']}** ({reco['proba']:.0%}), calculé sur {reco['n']} chanson(s).")
+    st.write("Une part de la playlist par chanson d'entrée : " +
+             " · ".join(f"**{p}**" for p in reco.get("profils", [])))
     largeurs = [4, 3.5, 4, 1.5]                        # colonne du lien assez large pour « Spotify »
     entetes = st.columns(largeurs)
     for col, texte in zip(entetes, ["Chanson", "Features", "Extrait 30 s", "Lien Spotify"]):
@@ -369,10 +438,6 @@ else:
                 c_audio.audio(ss.extraits[cle_extrait])
             else:
                 c_audio.caption("Extrait introuvable sur Deezer")
-        elif c_audio.button("▶ Charger l'extrait", key=f"extrait_{rang}_{row.track_name}"):
-            # pas d'extrait local (liste complète) : une seule recherche Deezer, seulement si on clique
-            with c_audio:
-                with st.spinner("Recherche sur Deezer..."):
-                    ss.extraits[cle_extrait] = extrait_deezer(row.track_name, row.artists)
-            st.rerun()
+        else:
+            c_audio.caption("Extrait non chargé (bouton « Charger tous les extraits »)")
         c_lien.link_button("Spotify", lien_spotify(row.track_name, row.artists, row.track_id), width="stretch")

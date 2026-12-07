@@ -25,29 +25,65 @@ import numpy as np
 import torch
 
 from cnn import CNNNetwork
-from deezer_dataset import load_audio, make_transform, split_segments
+from deezer_dataset import MAX_SEGMENTS, SEGMENT_SAMPLES, load_audio, make_transform, split_segments
 from tempo_audio import estimate_tempo
 
 RESULTS_DIR = "Data/resultats"
 DEFAULT_MODEL = "mel_do0.5_wd0.0001_aug_v4"     # modèle final : configuration finale, liste v4 nettoyée
+# Genre : moyenne des probabilités des 3 entraînements (graines 42, 1, 2). Meilleur ou quasi meilleur
+# sur la validation, le test et les 86 chansons jamais vues, et moins sensible au biais d'une graine
+# (la graine 42 prédit trop souvent Latin). Embedding et features : modèle principal seulement.
+ENSEMBLES = {
+    "mel_do0.5_wd0.0001_aug_v4": ["mel_do0.5_wd0.0001_aug_v4", "mel_do0.5_wd0.0001_aug_s1_v4",
+                                  "mel_do0.5_wd0.0001_aug_s2_v4"],
+    "mel_do0.5_wd0.0001_aug_v5": ["mel_do0.5_wd0.0001_aug_v5", "mel_do0.5_wd0.0001_aug_s1_v5",
+                                  "mel_do0.5_wd0.0001_aug_s2_v5"],
+}
+
+
+# features Spotify comprises entre 0 et 1 : le PMC peut en sortir légèrement, on les ramène dans la plage
+BORNEES_0_1 = {"danceability", "energy", "speechiness", "acousticness", "instrumentalness", "liveness", "valence"}
+
+
+def segments_analyse(signal):
+    """Extrait de 30 s : les mêmes segments qu'à l'entraînement. Chanson complète : 10 segments de 3 s
+    répartis sur toute la durée (sans le tout début ni la toute fin), pour ne pas juger l'intro seule."""
+    n = signal.shape[1]
+    if n <= SEGMENT_SAMPLES * (MAX_SEGMENTS + 1):
+        return split_segments(signal)
+    debuts = np.linspace(0, n - SEGMENT_SAMPLES, MAX_SEGMENTS + 2)[1:-1].astype(int)
+    return [signal[:, d:d + SEGMENT_SAMPLES] for d in debuts]
 
 
 class AnalyseurChanson:
     """Charge une fois le CNN et le PMC, puis analyse autant de chansons que voulu."""
 
-    def __init__(self, model_name=DEFAULT_MODEL):
+    def __init__(self, model_name=DEFAULT_MODEL, ensemble=True):
         res = lambda name: os.path.join(RESULTS_DIR, name)
-        with open(res(f"cnn_deezer_{model_name}.json"), encoding="utf-8") as f:
-            meta = json.load(f)
+
+        def charger(nom):
+            with open(res(f"cnn_deezer_{nom}.json"), encoding="utf-8") as f:
+                meta = json.load(f)
+            r = meta["reglages"]
+            model = CNNNetwork(input_shape=tuple(meta["input_shape"]), num_classes=len(meta["genres"]),
+                               batch_norm=not r["no_batchnorm"], dropout=r["dropout"])
+            model.load_state_dict(torch.load(res(f"cnn_deezer_{nom}.pth"), map_location="cpu"))
+            model.eval()
+            return model, meta
+
+        self.model, meta = charger(model_name)
         r = meta["reglages"]
         self.genres = meta["genres"]
         self.mean, self.std = meta["normalisation"]["mean"], meta["normalisation"]["std"]
         self.transform = make_transform(r["feature"])
-
-        self.model = CNNNetwork(input_shape=tuple(meta["input_shape"]), num_classes=len(self.genres),
-                                batch_norm=not r["no_batchnorm"], dropout=r["dropout"])
-        self.model.load_state_dict(torch.load(res(f"cnn_deezer_{model_name}.pth"), map_location="cpu"))
-        self.model.eval()
+        # modèles dont on moyenne les probabilités de genre (le principal compris)
+        noms = ENSEMBLES.get(model_name, [model_name]) if ensemble else [model_name]
+        noms = [n for n in noms if os.path.exists(res(f"cnn_deezer_{n}.pth"))]
+        self.ensemble = [(self.model, self.mean, self.std)]
+        for nom in noms:
+            if nom != model_name:
+                m, mt = charger(nom)
+                self.ensemble.append((m, mt["normalisation"]["mean"], mt["normalisation"]["std"]))
 
         centre = res(f"embeddings_{model_name}_centre.npy")
         reg_path = res(f"regression_features_{model_name}.pkl")
@@ -66,9 +102,11 @@ class AnalyseurChanson:
     def analyser(self, path):
         signal = load_audio(path)                                  # mono, 22 050 Hz
         with torch.no_grad():
-            x = torch.stack([self.transform(seg) for seg in split_segments(signal)])
-            x = (x - self.mean) / self.std                         # même normalisation qu'à l'entraînement
-            probs = torch.softmax(self.model(x), dim=1).mean(dim=0).numpy()   # vote des segments
+            brut = torch.stack([self.transform(seg) for seg in segments_analyse(signal)])
+            # vote des segments, puis moyenne des modèles de l'ensemble
+            probs = np.mean([torch.softmax(m((brut - mu) / sd), dim=1).mean(dim=0).numpy()
+                             for m, mu, sd in self.ensemble], axis=0)
+            x = (brut - self.mean) / self.std                      # même normalisation qu'à l'entraînement
             emb = self.model.embed(x).mean(dim=0).numpy()          # embedding de la chanson
 
         features = None
@@ -77,7 +115,8 @@ class AnalyseurChanson:
             emb = emb - self.train_mean
             emb = emb / max(np.linalg.norm(emb), 1e-12)
             pred = self.y_scaler.inverse_transform(self.mlp.predict(self.x_scaler.transform(emb[None, :])))[0]
-            features = {f: float(v) for f, v in zip(self.features, pred)}
+            features = {f: float(np.clip(v, 0, 1)) if f in BORNEES_0_1 else float(v)
+                        for f, v in zip(self.features, pred)}
             features["tempo"] = estimate_tempo(path)              # mesuré, plus fiable que prédit
 
         top = np.argsort(-probs)[:3]

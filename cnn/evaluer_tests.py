@@ -29,6 +29,18 @@ from predire_chanson import DEFAULT_MODEL, AnalyseurChanson
 LOG = "Data/collecte_tests_log.csv"
 SAMPLES = "../data/manual_testing_samples.csv"
 RESULTS_DIR = "Data/resultats"
+# Chansons de fêtes retirées des données par Thomas : on ne les évalue pas non plus (hors de la distribution)
+FETES = r"christmas|santa|reindeer|snowman|snow|tannenbaum|joy to the world|holiday|drummer boy|tell it on the mountain|xmas|noel|navidad|halloween|skeleton in the closet|cold outside"
+
+
+def nettoyer(log):
+    """Retire les chansons de fêtes et les doublons (même titre sans « - … » ni parenthèses, même artiste)."""
+    titre = log["title"].str.lower()
+    fetes = titre.str.contains(FETES, regex=True)
+    cle = titre.str.replace(r" - .*|\(.*?\)", "", regex=True).str.strip() + "|" + log["artist"].str.lower()
+    doublons = cle.duplicated()
+    print(f"Test nettoyé : {fetes.sum()} chansons de fêtes et {(doublons & ~fetes).sum()} doublons retirés")
+    return log[~fetes & ~doublons].reset_index(drop=True)
 
 
 def main():
@@ -37,10 +49,13 @@ def main():
     p.add_argument("--log", default=LOG, help="log de collecte des extraits à évaluer")
     p.add_argument("--samples", default=SAMPLES, help="liste d'origine (vraies features Spotify)")
     p.add_argument("--nom", default="tests_manuels", help="préfixe des fichiers de sortie")
+    p.add_argument("--brut", action="store_true", help="garder les chansons de fêtes et les doublons")
     args = p.parse_args()
 
     log = pd.read_csv(args.log)
     log = log[log["statut"] == "ok"].reset_index(drop=True)
+    if not args.brut:
+        log = nettoyer(log)
     vraies = pd.read_csv(args.samples).drop_duplicates("track_id").set_index("track_id")
     analyseur = AnalyseurChanson(args.model)
     genres = analyseur.genres

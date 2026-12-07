@@ -22,7 +22,9 @@ import argparse
 import contextlib
 import io
 import os
+import re
 import sys
+import unicodedata
 
 import pandas as pd
 
@@ -39,13 +41,24 @@ def norm(s):
     return str(s).lower().strip()
 
 
+def cle_chanson(titre, artistes):
+    """Même règle que la démo : titre sans (feat. …) ni « - Remastered », premier artiste."""
+    def n(t):
+        t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()
+        t = re.sub(r"\(.*?\)|\[.*?\]| - .*$", "", t)
+        return re.sub(r"[^a-z0-9]", "", t)
+    return n(titre) + "|" + n(str(artistes).split(";")[0].split(",")[0])
+
+
 def recommander(fonction, titre, artiste, genre, features, k):
-    """Appelle le k-NN de Thomas sans son affichage ; retire la chanson elle-même."""
+    """Appelle le k-NN de Thomas sans son affichage ; retire la chanson elle-même (toutes ses
+    versions) et les doublons."""
     with contextlib.redirect_stdout(io.StringIO()):
         res, _, _ = fonction(CATALOGUE, titre, artiste, genre, features, 50)
-    a1 = norm(artiste.split(";")[0])
-    soi = (res["track_name"].map(norm) == norm(titre)) & res["artists"].map(lambda a: norm(a.split(";")[0]) == a1)
-    return res[~soi].head(k).reset_index(drop=True)
+    soi = cle_chanson(titre, artiste)
+    cles = [cle_chanson(t, a) for t, a in zip(res["track_name"], res["artists"])]
+    garder = [c != soi and c not in cles[:i] for i, c in enumerate(cles)]
+    return res[garder].head(k).reset_index(drop=True)
 
 
 def main():

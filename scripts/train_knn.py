@@ -10,9 +10,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score
 
 
+# liveness retirée : imprévisible à partir de l'audio (R² ≈ 0 pour le CNN), elle n'ajoutait que du bruit
+# aux requêtes de la chaîne complète
 FEATURES = [
     "danceability", "energy", "loudness", "speechiness", "acousticness",
-    "instrumentalness", "liveness", "valence", "tempo",
+    "instrumentalness", "valence", "tempo",
 ]
 
 K_NEIGHBORS = 20
