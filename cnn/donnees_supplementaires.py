@@ -21,8 +21,8 @@ import sys
 import pandas as pd
 
 LISTE_V2 = "../data/playlist_1_full_regrouped_v2.csv"
-# listes de Thomas (novembre) : ses 2 000 chansons d'abord, puis sa liste complète nettoyée
-SOURCES_V3 = ["../data/playlist_2_curated_v3.csv", "../data/playlist_1_full_regrouped_v3.csv"]
+# listes de Thomas (décembre) : ses 4 000 chansons d'abord, puis sa liste complète nettoyée
+SOURCES_V4 = ["../data/playlist_2_curated_v4.csv", "../data/playlist_1_full_regrouped_v4.csv"]
 MANUELS = ["../data/manual_testing_samples.csv", "../data/manual_testing_samples_v2.csv"]
 LOG = "Data/collecte_log.csv"
 SPLIT = "Data/split_deezer.csv"
@@ -48,7 +48,7 @@ def selection(sources=None, par_genre=PAR_GENRE, pop_min=POP_MIN):
     prises en premier (toutes celles admissibles), les suivantes complètent jusqu'à par_genre
     nouvelles chansons par genre."""
     if sources is None:
-        sources = [s for s in SOURCES_V3 if os.path.exists(s)] or [LISTE_V2]
+        sources = [s for s in SOURCES_V4 if os.path.exists(s)] or [LISTE_V2]
     tables = []
     for rang, src in enumerate(sources):
         d = lire_liste(src)

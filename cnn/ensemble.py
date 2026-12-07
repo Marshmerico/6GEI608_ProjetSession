@@ -4,7 +4,7 @@ Moyenne et écart-type de plusieurs entraînements, et ENSEMBLE (moyenne des pro
     python ensemble.py mel_do0.5_wd0.0001_aug mel_do0.5_wd0.0001_aug_s1 mel_do0.5_wd0.0001_aug_s2
     python ensemble.py --nom final_3graines  <modèles...>
 
-Tous les modèles sont évalués sur le MÊME test (182 chansons). Sortie : Data/resultats/ensemble_<nom>.json
+Tous les modèles sont évalués sur le MÊME test (182 chansons, ou celui de --split-file). Sortie : Data/resultats/ensemble_<nom>.json
 """
 
 import argparse
@@ -21,12 +21,12 @@ from deezer_dataset import DeezerDataset
 RESULTS_DIR = "Data/resultats"
 
 
-def probas_test(model_name):
+def probas_test(model_name, split_file="Data/split_deezer.csv"):
     """Probabilités par segment sur le test, avec la normalisation propre à ce modèle."""
     with open(os.path.join(RESULTS_DIR, f"cnn_deezer_{model_name}.json"), encoding="utf-8") as f:
         meta = json.load(f)
     r = meta["reglages"]
-    ds = DeezerDataset("test", r["feature"])          # mêmes chansons de test pour tous les modèles
+    ds = DeezerDataset("test", r["feature"], split_file=split_file)   # même test pour tous les modèles
     ds.normalize(meta["normalisation"]["mean"], meta["normalisation"]["std"])
     model = CNNNetwork(input_shape=tuple(meta["input_shape"]), num_classes=len(meta["genres"]),
                        batch_norm=not r["no_batchnorm"], dropout=r["dropout"])
@@ -49,6 +49,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("modeles", nargs="+")
     p.add_argument("--nom", default=None)
+    p.add_argument("--split-file", default="Data/split_deezer.csv", help="séparation dont on prend le test")
     args = p.parse_args()
     nom = args.nom or "_".join(args.modeles[:1]) + f"_x{len(args.modeles)}"
 
@@ -57,7 +58,7 @@ def main():
         if not os.path.exists(os.path.join(RESULTS_DIR, f"cnn_deezer_{m}.pth")):
             print(f"(ignoré : {m} introuvable)")
             continue
-        probs, ds, _ = probas_test(m)
+        probs, ds, _ = probas_test(m, args.split_file)
         individuels[m] = precision(probs, ds)
         total = probs if total is None else total + probs
         print(f"{m:40s} segments {individuels[m][0]:.1%}  chansons {individuels[m][1]:.1%}")
