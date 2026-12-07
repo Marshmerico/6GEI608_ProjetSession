@@ -14,6 +14,9 @@ Catalogue de recommandation (barre latérale) :
   - chansons collectées : 3 677 chansons de la liste v4 dont l'extrait est sur le disque
     (cnn/Data/audio_deezer/), pour écouter sans réseau.
 
+Recommandation : genre = moyenne des 3 modèles v4 ; requête k-NN = features prédites + probabilités de genre
+normalisées ; une liste par chanson d'entrée, puis alternance ; sans la chanson elle-même ni doublons.
+
 Lancement, depuis la racine du dépôt :
     pip install streamlit
     python -m streamlit run app_demo.py
@@ -137,7 +140,10 @@ def partie_genre(encoder, probs):
     """Partie « genre » de la requête : les probabilités du CNN (genre souple) plutôt que le seul
     genre gagnant. Une chanson nette reste dans son genre ; une chanson ambiguë reçoit un mélange
     des genres hésités, et une erreur du CNN ne fausse plus toute la playlist."""
-    return np.array([[probs.get(g, 0.0) for g in encoder.categories_[0]]])
+    v = np.array([[probs.get(g, 0.0) for g in encoder.categories_[0]]])
+    # normalisé (norme 1, comme un genre unique) : sinon un CNN hésitant (40 %) affaiblit tout le genre et les
+    # features décident seules (test v4 : 52,9 % du vrai genre et 1,5 genre par playlist, contre 49,4 % et 2,0)
+    return v / max(np.linalg.norm(v), 1e-12)
 
 
 def recommander_local(probs, features, k, exclure):
@@ -392,10 +398,11 @@ if recommander and ss.playlist:
         for c in ss.playlist:                   # une requête par chanson d'entrée
             a = c["analyse"]
             if source.startswith("Chansons collectées"):
-                listes.append(recommander_local(a["probs"], a["features"], MAX_K,
-                                                {x["track_id"] for x in ss.playlist}))
+                candidats = recommander_local(a["probs"], a["features"], MAX_K, {x["track_id"] for x in ss.playlist})
             else:
-                listes.append(recommander_complet(a["probs"], a["features"], MAX_K))
+                candidats = recommander_complet(a["probs"], a["features"], MAX_K)
+            # filtrée AVANT l'alternance : sinon les versions de la chanson elle-même lui coûtent des places
+            listes.append(filtrer(candidats, MAX_K))
         res = filtrer(melanger(listes), int(nb))
     profils = [f"{c['analyse']['genre']} ({max(c['analyse']['probs'].values()):.0%})" for c in ss.playlist]
     ss.recommandations = {"res": res, "profils": profils}

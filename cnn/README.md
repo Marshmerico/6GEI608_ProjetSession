@@ -86,15 +86,20 @@ Aucun des modèles n'a vu d'artiste de ce test (les artistes gardent leur ensemb
 À taille égale, le nettoyage apporte environ 2 points (de l'ordre de la variation entre graines) ;
 face au premier jeu, la quantité et le nettoyage ensemble apportent environ 10 points.
 
-### 3. Chansons jamais vues (`manual_testing_samples`, 86 extraits)
+### 3. Chansons jamais vues (`manual_testing_samples`)
+
+Le test est nettoyé par `evaluer_tests.py` : 12 chansons de fêtes (retirées des données d'entraînement
+par Thomas, donc hors de la distribution) et 1 doublon en sont retirés, il reste 73 extraits.
 
 | Modèle | Genre exact | Top 3 |
 |---|---|---|
-| **Final (v4)** | **46,5 %** | **76,7 %** |
-| Premier jeu | 48,8 % | 79,1 % |
+| **Moyenne des 3 graines v4 (démo)** | **50,7 %** | **79,5 %** |
+| v4, graines 42 / 1 / 2 | 45,2 / 47,9 / 50,7 % | 72,6 / 79,5 / 78,1 % |
+| Premier jeu | 45,2 % | 75,3 % |
 
-L'écart (2 chansons) n'est pas significatif ; le premier modèle avait vu certains de ces artistes à
-l'entraînement, le modèle v4 aucun.
+Sur 73 chansons, l'incertitude est d'environ ±11 points : ce test ne départage pas les modèles. La graine 42
+prédit trop souvent Latin (17 fois sur 86 contre 4 pour la graine 2) ; la moyenne des trois corrige ce biais,
+d'où son emploi dans la démo (`ENSEMBLES` de `predire_chanson.py`).
 
 ### 4. Features et recommandation (modèle final, test de 340 chansons)
 
@@ -105,11 +110,26 @@ danceability 0,64, valence 0,56, speechiness 0,46, liveness ≈ 0 ; tempo mesur�
 Recommandation (precision@10 de genre) : embeddings CNN 36,1 %, features Spotify 27,3 %, hasard 10 %.
 k-NN sans le genre : 27,3 % avec les vraies features, 28,1 % avec les features prédites (8 features, sans liveness).
 
+Poids du genre dans le k-NN (catalogue v4, `balayage_poids_genre.py`) : avec les vraies features, 64 % de
+recommandations du vrai genre à 0,5 et 95 % à 1 ; dans la chaîne complète, le poids ne change pas la proximité
+musicale (distance stable vers 2,1), il ne fait que gagner en cohérence de genre (42 % à 0,5, 53 % à 1).
+Requête de genre (poids 1, chaîne complète) : genre gagnant 54,6 % du vrai genre et 1,06 genre par playlist ;
+probabilités brutes 49,4 % et 2,0 ; **probabilités normalisées (démo) 52,9 % et 1,5**.
+
 ### 5. Test d'écoute (10 chansons, une par genre, notes sur 10)
 
 Chaîne complète CNN → k-NN : 6,05 en moyenne ; k-NN seul avec les vraies features Spotify : 5,15
 (chaîne complète mieux notée sur 7 chansons ; test t apparié p = 0,05). Notes données avec le modèle
-du premier jeu ; la difficulté dépend surtout du genre (R&B et Reggae faibles dans les deux cas).
+du premier jeu et l'ancien k-NN (poids du genre 0,5) ; la difficulté dépend surtout du genre (R&B et Reggae
+faibles dans les deux cas).
+
+### 6. Limite principale : le regroupement des genres
+
+Le jeu Kaggle étiquette chaque chanson par la playlist où elle a été trouvée. Plusieurs de ces genres décrivent
+une langue ou un pays, pas un son : dans l'entraînement v4, Hip-Hop & Rap contient 181 chansons « french » et
+150 « hardcore » pour 54 « hip-hop » ; Latin 155 « spanish » ; R&B, Soul & Funk 158 « disco » pour 25 « r-n-b » ;
+Classical & Instrumental 85 % de piano et d'ambiance. Le CNN apprend donc des familles floues : R&B (36 %) et
+Pop (15 %) sont mal reconnus, et une danse orchestrale de Mozart est prise pour du tango (Latin).
 
 ## Sources
 

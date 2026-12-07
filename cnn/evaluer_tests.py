@@ -33,6 +33,10 @@ RESULTS_DIR = "Data/resultats"
 FETES = r"christmas|santa|reindeer|snowman|snow|tannenbaum|joy to the world|holiday|drummer boy|tell it on the mountain|xmas|noel|navidad|halloween|skeleton in the closet|cold outside"
 
 
+# familles fusionnées en v5 : pour comparer un modèle v4 aux étiquettes v5, on fusionne ses prédictions
+FUSION_V5 = {"Hip-Hop & Rap": "Hip-Hop & R&B", "R&B, Soul & Funk": "Hip-Hop & R&B"}
+
+
 def nettoyer(log):
     """Retire les chansons de fêtes et les doublons (même titre sans « - … » ni parenthèses, même artiste)."""
     titre = log["title"].str.lower()
@@ -59,11 +63,22 @@ def main():
     vraies = pd.read_csv(args.samples).drop_duplicates("track_id").set_index("track_id")
     analyseur = AnalyseurChanson(args.model)
     genres = analyseur.genres
+    # étiquettes v5 et modèle v4 : prédictions ramenées aux familles v5
+    fusion = FUSION_V5 if (set(log["genre"]) - set(genres)) else {}
+    if fusion:
+        print("(familles du modèle fusionnées pour correspondre aux étiquettes : Hip-Hop & Rap + R&B -> Hip-Hop & R&B)")
+        genres = list(dict.fromkeys(fusion.get(g, g) for g in genres))
 
     lignes = []
     for i, row in log.iterrows():
         chemin = os.path.normpath(str(row["fichier"]).replace("\\", "/"))
         res = analyseur.analyser(chemin)
+        if fusion:
+            probs = {}
+            for g, pr in res["probs"].items():
+                probs[fusion.get(g, g)] = probs.get(fusion.get(g, g), 0.0) + pr
+            ordre = sorted(probs, key=probs.get, reverse=True)
+            res["genre"], res["top3"] = ordre[0], [(g, probs[g]) for g in ordre[:3]]
         top = [g for g, _ in res["top3"]]
         ligne = {"track_id": row["track_id"], "artiste": row["artist"], "titre": row["title"],
                  "vrai_genre": row["genre"], "genre_predit": res["genre"],

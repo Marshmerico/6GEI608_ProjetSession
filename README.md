@@ -69,10 +69,20 @@ python scripts/train_knn.py
 
 | Évaluation | Genre exact | Top 3 |
 |---|---|---|
-| Test (340 chansons, artistes jamais vus), modèle final | 53,2 % | — |
-| Même test, 3 graines / ensemble des 3 | 52,5 % ± 3,6 / 55,0 % | — |
-| Chansons jamais vues de `manual_testing_samples` (86) | 46,5 % | 76,7 % |
+| Test (340 chansons, artistes jamais vus) : 3 graines / **moyenne des 3 (utilisée par la démo)** | 52,5 % ± 3,6 / **55,0 %** | — |
+| Chansons jamais vues de `manual_testing_samples` (73, sans chansons de fêtes ni doublons) : moyenne des 3 | 50,7 % | 79,5 % |
 | Hasard (10 genres) | 10 % | 30 % |
+
+## Recommandation (k-NN)
+
+- Catalogue : liste complète v4 de Thomas (42 279 chansons distinctes), index `knn_model.pkl`.
+- Chaque chanson : 8 features standardisées (liveness retirée, imprévisible à partir de l'audio) et son genre,
+  avec un poids de 1 (`GENRE_WEIGHT`) ; similarité cosinus.
+- Requête : les features prédites par le CNN et ses probabilités de genre normalisées, plutôt que le seul genre
+  gagnant. Une chanson nette reste dans son genre, une chanson ambiguë reçoit un mélange des genres hésités.
+- Plusieurs chansons d'entrée : une liste par chanson, puis alternance ; ni la chanson elle-même (sous un autre
+  titre) ni les doublons ne sont recommandés.
+- Choix du poids et de la requête mesurés sur le test de 340 chansons (`cnn/balayage_poids_genre.py`).
 
 Détail de toutes les expériences : `cnn/Data/resultats/resume.csv` et `cnn/README.md`.
 

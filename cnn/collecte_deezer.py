@@ -119,17 +119,48 @@ def deezer_search(query, limit=10, retries=3):
     raise RuntimeError("Deezer ne répond pas après plusieurs essais")
 
 
-def best_match(artist, title, duration_s):
+def best_match(artist, title, duration_s, autres_artistes=(), classique=False):
     """Cherche la chanson et retourne (candidat, score, raison).
-    raison explique un échec : aucun résultat, artiste différent, durée, score faible…"""
+    raison explique un échec : aucun résultat, artiste différent, durée, score faible…
+    autres_artistes : les autres artistes crédités. En classique, Spotify nomme d'abord le compositeur
+    (« Beethoven ; Paul Lewis ») et Deezer l'interprète (« Paul Lewis ») : un candidat est accepté si
+    son artiste correspond à n'importe lequel d'entre eux, et on cherche aussi avec les interprètes."""
     # Titre de recherche sans « - Remastered 2011 », « (feat. X) », etc.
     query_title = re.sub(r"\(.*?\)|\[.*?\]|\s-\s.*$", " ", title).strip() or title
-    candidates = deezer_search(f'artist:"{artist}" track:"{query_title}"')
-    if not candidates:                                   # recherche plus souple
-        candidates = deezer_search(f"{artist} {query_title}")
+    artistes = [artist] + [a for a in autres_artistes if a and a != artist][:3]
+    resultat = (None, 0.0, "aucun résultat Deezer")
+    for i, a in enumerate(artistes):
+        candidates = deezer_search(f'artist:"{a}" track:"{query_title}"')
+        if not candidates:                               # recherche plus souple
+            candidates = deezer_search(f"{a} {query_title}")
+        if candidates:
+            resultat = _meilleur_candidat(candidates, artistes, title, duration_s, classique)
+            if resultat[0] is not None:
+                return resultat
+    return resultat
 
-    if not candidates:
-        return None, 0.0, "aucun résultat Deezer"
+
+def _meilleur_candidat(candidates, artistes, title, duration_s, classique=False):
+    noms = [normalize(a).split()[-1] for a in artistes if normalize(a)]      # Bizet, Wagner, Debussy…
+
+    def meme_artiste(c):
+        c_artist = c.get("artist", {}).get("name", "")
+        if any(similarity(a, c_artist) >= 0.85 or normalize(a) in normalize(c_artist) for a in artistes):
+            return True
+        if not classique:                                # ailleurs, un autre artiste = une reprise
+            return False
+        # classique : un autre orchestre ou interprète joue la même pièce ; on l'accepte si le nom du
+        # compositeur figure dans le titre ou l'album Deezer (« Bizet: Carmen Suite No. 1 »)
+        texte = normalize(c.get("title", "") + " " + c.get("album", {}).get("title", ""))
+        return any(len(n) > 3 and re.search(rf"\b{re.escape(n)}\b", texte) for n in noms)
+
+    def score_titre(c_title):
+        # titre Deezer préfixé (« Rameau, Ólafsson: The Arts and the Hours ») : on compare aussi la partie
+        # après le dernier « : », et un titre contenu dans l'autre compte comme identique
+        apres = c_title.rsplit(":", 1)[-1]
+        a, b = normalize(title), normalize(c_title)
+        contenu = 0.95 if (len(a) > 6 and a in b) or (len(b) > 6 and b in a) else 0.0
+        return max(similarity(title, c_title), similarity(title, apres), contenu)
 
     best, best_score = None, 0.0
     rejects = {"pas d'extrait": 0, "artiste différent": 0, "durée différente": 0}
@@ -139,13 +170,14 @@ def best_match(artist, title, duration_s):
         if not c.get("preview"):
             rejects["pas d'extrait"] += 1
             continue
-        if similarity(artist, c_artist) < 0.85 and normalize(artist) not in normalize(c_artist):
+        if not meme_artiste(c):
             rejects["artiste différent"] += 1            # reprise, homonyme
             continue
-        if duration_s and abs(c.get("duration", 0) - duration_s) > MAX_DURATION_GAP:
+        ecart_max = max(MAX_DURATION_GAP, 0.25 * duration_s) if (classique and duration_s) else MAX_DURATION_GAP
+        if duration_s and abs(c.get("duration", 0) - duration_s) > ecart_max:
             rejects["durée différente"] += 1             # autre version (live, édition radio…)
             continue
-        score = similarity(title, c.get("title_short") or c_title)
+        score = score_titre(c.get("title_short") or c_title)
         if is_other_version(c_title, title):
             score -= 0.3                                 # live, remix, acapella…
         elif extra_parentheses(c_title, title):
@@ -236,7 +268,9 @@ def main():
                "statut": "", "deezer_id": "", "deezer_artist": "", "deezer_title": "",
                "score": "", "fichier": "", "raison": ""}
         try:
-            match, score, reason = best_match(artist, title, duration_s)
+            autres = [a.strip() for a in song[args.col_artist].split(";")[1:]]
+            classique = song.get("original_genre", "") in ("classical", "opera")
+            match, score, reason = best_match(artist, title, duration_s, autres, classique)
             row["score"] = f"{score:.2f}"
             if match is None:
                 row["statut"] = "introuvable"

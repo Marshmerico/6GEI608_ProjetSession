@@ -3918,3 +3918,734 @@ warning: in the working copy of 'cnn/tester_knn.py', LF will be replaced by CRLF
   commit               ok
   commit2              ok
 Journal complet : Data/resultats/pipeline_log.txt
+
+===== Pipeline démarré le 2026-12-07 14:29 =====
+
+----- preparer : -u donnees_v5.py preparer  (14:29)
+Catalogue : 46885 chansons v4 + 2878 latines reprises de la v2 ; 10306 exclues (genre de langue, de pays ou d'humeur)
+Traceback (most recent call last):
+  File "C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py", line 303, in <module>
+    preparer() if args.etape == "preparer" else split()
+    ~~~~~~~~^^
+  File "C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py", line 248, in preparer
+    cat = catalogue()
+  File "C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py", line 174, in catalogue
+    cat = nettoyer(cat, famille_des_artistes())
+  File "C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py", line 141, in nettoyer
+    cat = cat[~(titre_album + " " + cat["artists"].fillna("")).str.contains(ECRITURES_NON_LATINES, regex=True)]
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\renau\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\pandas\core\strings\accessor.py", line 142, in wrapper
+    return func(self, *args, **kwargs)
+  File "C:\Users\renau\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\pandas\core\strings\accessor.py", line 1499, in contains
+    result = self._data.array._str_contains(pat, case, flags, na, regex)
+  File "C:\Users\renau\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\pandas\core\arrays\string_arrow.py", line 427, in _str_contains
+    return ArrowStringArrayMixin._str_contains(self, pat, case, flags, na, regex)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\renau\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\pandas\core\arrays\_arrow_string_mixins.py", line 393, in _str_contains
+    result = pa_contains(self._pa_array, pat, ignore_case=not case)
+  File "C:\Users\renau\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\pyarrow\compute.py", line 272, in wrapper
+    return func.call(args, options, memory_pool)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_compute.pyx", line 405, in pyarrow._compute.Function.call
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+    raise convert_status(status)
+pyarrow.lib.ArrowInvalid: Invalid regular expression: invalid escape sequence: \u
+----- preparer : échec (code 1) en 0.0 min
+
+----- collecte : SAUTÉE (dépend de preparer)
+
+----- split_v5 : SAUTÉE (dépend de collecte)
+
+----- entrainement_v5 : SAUTÉE (dépend de split_v5)
+
+----- tempo_v5 : SAUTÉE (dépend de split_v5)
+
+----- embeddings_v5 : SAUTÉE (dépend de entrainement_v5)
+
+----- features_v5 : SAUTÉE (dépend de embeddings_v5, tempo_v5)
+
+----- v5_graine_1 : SAUTÉE (dépend de split_v5)
+
+----- v5_graine_2 : SAUTÉE (dépend de split_v5)
+
+----- ensemble_v5 : SAUTÉE (dépend de entrainement_v5)
+
+----- tests_manuels_v5 : SAUTÉE (dépend de features_v5, v5_graine_1, v5_graine_2)
+
+----- tests_manuels_v4_sur_v5 : SAUTÉE (dépend de preparer)
+
+----- tests_10_v5 : SAUTÉE (dépend de features_v5, v5_graine_1, v5_graine_2)
+
+----- resume : -u resume_resultats.py  (14:29)
+                    experience caracteristiques  batchnorm  dropout  weight_decay  augmentation  meilleure_epoque  epoques_faites  test_segments_%  test_chansons_%
+mel_do0.5_wd0.0001_aug_s1_plus              mel       True      0.5        0.0001          True                16              24             47.4             58.2
+  mel_do0.5_wd0.0001_aug_s2_v4              mel       True      0.5        0.0001          True                27              35             46.0             55.6
+        mel_do0.5_wd0.0001_aug              mel       True      0.5        0.0001          True                21              29             47.0             54.4
+     mel_do0.5_wd0.0001_aug_s1              mel       True      0.5        0.0001          True                14              22             47.3             53.3
+     mel_do0.5_wd0.0001_aug_v4              mel       True      0.5        0.0001          True                15              23             43.4             53.2
+   mel_do0.5_wd0.0001_aug_plus              mel       True      0.5        0.0001          True                16              24             47.0             52.7
+                     mel_do0.3              mel       True      0.3        0.0000         False                19              27             40.3             52.7
+     mel_do0.5_wd0.0001_aug_s2              mel       True      0.5        0.0001          True                 8              16             45.7             51.6
+                    mfcc_do0.3             mfcc       True      0.3        0.0000         False                 3              11             44.0             51.1
+            mel_do0.3_wd0.0001              mel       True      0.3        0.0001         False                22              30             42.3             49.5
+  mel_do0.5_wd0.0001_aug_s1_v4              mel       True      0.5        0.0001          True                19              27             41.6             48.5
+                 mel_do0.3_aug              mel       True      0.3        0.0000          True                12              20             43.4             47.8
+                mel_nobn_do0.0              mel      False      0.0        0.0000         False                 6              14             40.1             47.3
+
+-> Data/resultats/resume.csv
+----- resume : ok en 0.0 min
+
+----- commit : git add -A .  (14:29)
+----- commit : ok en 0.0 min
+
+----- commit2 : git commit -m Jeu v5 (genres regroupés selon le son) : modèles, évaluations, résultats  (14:29)
+On branch merging
+Your branch is up to date with 'origin/merging'.
+
+nothing to commit, working tree clean
+----- commit2 : échec (code 1) en 0.0 min
+
+===== Résumé (0.0 h) =====
+  preparer             échec (code 1)
+  collecte             sautée
+  split_v5             sautée
+  entrainement_v5      sautée
+  tempo_v5             sautée
+  embeddings_v5        sautée
+  features_v5          sautée
+  v5_graine_1          sautée
+  v5_graine_2          sautée
+  ensemble_v5          sautée
+  tests_manuels_v5     sautée
+  tests_manuels_v4_sur_v5 sautée
+  tests_10_v5          sautée
+  resume               ok
+  commit               ok
+  commit2              échec (code 1)
+Journal complet : Data/resultats/pipeline_log.txt
+
+===== Pipeline démarré le 2026-12-07 14:30 =====
+
+----- preparer : -u donnees_v5.py preparer  (14:30)
+Catalogue : 46885 chansons v4 + 2878 latines reprises de la v2 ; 10306 exclues (genre de langue, de pays ou d'humeur)
+C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py:143: UserWarning: Boolean Series key will be reindexed to match DataFrame index.
+  cat = cat[~(titre_album + " " + cat["artists"].fillna("")).str.contains(ECRITURES_NON_LATINES, regex=True)]
+Nettoyage : 2398 chansons retirées (572 chantées dans un sous-genre instrumental) ; 252 pop d'opéra et 379 blues-rock à reclasser
+Catalogue : 1022 chansons reclassées dans la famille de leur artiste
+-> ../data/catalogue_v5.csv : 33750 chansons distinctes
+track_genre
+Classical & Instrumental     1840
+Country & Folk               3529
+Electronic & Dance          12745
+Hip-Hop & R&B                 429
+Jazz & Blues                  312
+Latin                        2668
+Pop                          2101
+Reggae & World                755
+Rock & Metal                 9371
+Chansons de la liste de Thomas par famille : {'Classical & Instrumental': 149, 'Country & Folk': 174, 'Electronic & Dance': 62, 'Hip-Hop & R&B': 147, 'Jazz & Blues': 153, 'Latin': 143, 'Pop': 153, 'Reggae & World': 195, 'Rock & Metal': 105}
+
+-> Data/chansons_v5.csv : 2117 chansons
+track_genre               original_genre   
+Classical & Instrumental  ambient               61
+                          classical             52
+                          guitar                61
+                          opera                 15
+                          piano                 61
+Country & Folk            acoustic              43
+                          bluegrass             43
+                          country               42
+                          folk                  42
+                          honky-tonk            38
+                          singer-songwriter     42
+Electronic & Dance        breakbeat             14
+                          chicago-house         14
+                          club                  14
+                          deep-house            13
+                          detroit-techno        13
+                          drum-and-bass         13
+                          dub                   13
+                          dubstep               13
+                          edm                   13
+                          electro               13
+                          electronic            13
+                          hardstyle             13
+                          house                 13
+                          idm                   13
+                          minimal-techno        13
+                          progressive-house     13
+                          techno                13
+                          trance                13
+                          trip-hop              13
+Hip-Hop & R&B             hip-hop               44
+                          soul                 146
+Jazz & Blues              blues                118
+                          jazz                  59
+Latin                     latin                 50
+                          latino                50
+                          reggaeton             50
+                          salsa                 50
+                          tango                 50
+Pop                       indie-pop             63
+                          pop                   61
+                          power-pop             63
+                          synth-pop             63
+Reggae & World            dancehall            215
+                          reggae                35
+Rock & Metal              alt-rock              14
+                          black-metal           14
+                          death-metal           14
+                          emo                   13
+                          garage                13
+                          goth                  13
+                          grindcore             13
+                          grunge                13
+                          hard-rock             13
+                          heavy-metal           13
+                          industrial            13
+                          metal                 13
+                          metalcore             13
+                          psych-rock            13
+                          punk                  13
+                          punk-rock             13
+                          rock                  13
+                          rock-n-roll           13
+                          rockabilly            13
+
+Log Data/collecte_v5_log.csv : 1297 extraits repris, 820 à télécharger
+Tests manuels v5 : 60 extraits gardés -> Data/collecte_tests_v5_log.csv
+Chansons de démonstration (genre v4 -> v5) :
+  Wolfgang Amadeus Mozar Six German Dances, K.571: No.  Classical & Instrumental   -> Classical & Instrumental
+  Nickel Creek           Speak                          Country & Folk             -> Country & Folk
+  David Guetta           Crazy What Love Can Do         Electronic & Dance         -> Electronic & Dance
+  Burna Boy              Last Last                      Hip-Hop & Rap              -> exclue (dance)
+  Grover Washington, Jr. Just the Two of Us (feat. Bill Jazz & Blues               -> Jazz & Blues
+  Luis Fonsi             Despacito - Remix              Latin                      -> Latin
+  Sandra                 In The Heat Of The Night       Pop                        -> Pop
+  GASHI                  Sleeping On My Left            R&B, Soul & Funk           -> Hip-Hop & R&B
+  Gyptian                Wine Slow                      Reggae & World             -> Reggae & World
+  Dead By Sunrise        Too Late                       Rock & Metal               -> Rock & Metal
+----- preparer : ok en 0.1 min
+
+----- collecte : -u collecte_deezer.py --input Data/chansons_v5.csv --log Data/collecte_v5_log.csv  (14:31)
+2117 chansons à traiter (1297 déjà dans le log)
+[7/2117] introuvable Jean-Philippe Rameau - The Arts and the Hours  (3 résultats rejetés : artiste différent x3)
+[14/2117] introuvable Georges Bizet - Carmen Suite No. 1 (Arr. E. Guiraud): IV. Séguedille  (3 résultats rejetés : artiste différent x3)
+[15/2117] introuvable Georges Bizet - Carmen Suite No. 1 (Arr. E. Guiraud): I. Prélude  (1 résultats rejetés : artiste différent x1)
+[22/2117] introuvable Andrea Bocelli - Can't Help Falling In Love - Live From Spotify, NYC / 2015  (1 résultats rejetés : durée différente x1)
+[23/2117] introuvable Richard Wagner - Die Walkure, Act III: Ride of the Valkyries  (10 résultats rejetés : artiste différent x10)
+[28/2117] introuvable Camille Saint-Saëns - The Carnival of the Animals, R. 125: XIII. The Swan (Arr. for Cello and Piano)  (10 résultats rejetés : artiste différent x10)
+[30/2117] ok          Andrea Bocelli - If Only  ->  Andrea Bocelli - If Only (1.00)
+[31/2117] introuvable Andrea Bocelli - Amazing Grace (arr. Mercurio)  (1 résultats rejetés : durée différente x1)
+[34/2117] introuvable Johann Sebastian Bach - Cello Suite No. 1 in G Major, BWV 1007: I. Prélude  (8 résultats rejetés : artiste différent x7, durée différente x1)
+[35/2117] introuvable Erik Satie - Gnossienne No. 1  (8 résultats rejetés : artiste différent x7, durée différente x1)
+[36/2117] introuvable Ludwig van Beethoven - Bagatelle No. 25 in A Minor, WoO 59 "Für Elise"  (3 résultats rejetés : artiste différent x3)
+[38/2117] ok          Andrea Bocelli - Can't Help Falling In Love - Live At Lake Las Vegas/2005  ->  Andrea Bocelli - Can't Help Falling In Love (Live At Lake Las Vegas / 2005) (0.90)
+[39/2117] introuvable Georges Bizet - Carmen Suite No. 2: 2. Habanera  (score faible (Georges Bizet - Carmen Suite No. 2: Selections: 2. Habanera (Arr. Nishioka Natsuko for Recorder Ensemble)))
+[42/2117] introuvable Ludwig van Beethoven - Für Elise, WoO 59  (3 résultats rejetés : artiste différent x3)
+[43/2117] introuvable Elliott Jacqués - Afterthought  (aucun résultat Deezer)
+[45/2117] introuvable Leo Brouwer - An Idea  (5 résultats rejetés : artiste différent x5)
+[46/2117] introuvable Georges Bizet - Carmen Suite No. 1: 5. Les toréadors  (1 résultats rejetés : artiste différent x1)
+[47/2117] introuvable Richard Wagner - Ride of the Valkyries  (10 résultats rejetés : artiste différent x6, durée différente x4)
+[51/2117] ok          Yiruma - Kiss the Rain  ->  Yiruma - Kiss the Rain (1.00)
+[52/2117] introuvable Claude Debussy - Préludes / Book 1, L. 117: 8. La fille aux cheveux de lin  (10 résultats rejetés : artiste différent x10)
+[53/2117] ok          Antonio Garcia Isaac - Elegia  ->  Antonio Garcia Isaac - Elegia (1.00)
+[54/2117] introuvable Richard Wagner - Die Walküre, WWV 86B - Concert version / Dritter Aufzug: The Ride of the Valkyries  (1 résultats rejetés : artiste différent x1)
+[55/2117] introuvable Richard Wagner - Lohengrin: Prelude  (10 résultats rejetés : artiste différent x10)
+[58/2117] ok          Kristoffer Wallin - Always Loved  ->  Kristoffer Wallin - Always Loved (1.00)
+[59/2117] ok          The Piano Lover - Hold My Hand  ->  The Piano Lover - Hold My Hand (1.00)
+[60/2117] introuvable Claude Debussy - Deux Arabesques, L66: No. 1: Andantino con moto  (7 résultats rejetés : artiste différent x4, durée différente x3)
+[61/2117] ok          Tobias Berntsson - Fields Of Gold  ->  Tobias Berntsson - Fields Of Gold (1.00)
+[62/2117] introuvable Georges Bizet - Carmen Suite No. 2: II. Habanera  (8 résultats rejetés : artiste différent x6, durée différente x2)
+[65/2117] ok          Michael Harrison - Revelation: Music in Pure Intonation: Night Vigil II  ->  Michael Harrison - Revelation, Music in Pure Intonation: Night Vigil II (1.00)
+[66/2117] ok          Hariprasad Chaurasia - Bhupali  ->  Hariprasad Chaurasia - Bhupali (1.00)
+[67/2117] ok          M. S. Subbulakshmi - Pibare Ramarasam - Yamunakalyani - Adi  ->  M. S. Subbulakshmi - Pibare Ramarasam - Yamunakalyani - Adi (1.00)
+[68/2117] introuvable Anna Kitkowska - As It Was  (10 résultats rejetés : artiste différent x10)
+[71/2117] introuvable Sirkazhi Govindarajan - Vettri Venduma  (1 résultats rejetés : artiste différent x1)
+[72/2117] ok          Hariprasad Chaurasia - Jogiya  ->  Hariprasad Chaurasia - Jogiya (1.00)
+[73/2117] introuvable Christoph Willibald Gluck - Orfeo Ed Euridice: Dance of the Blessed Spirits (Act II)  (10 résultats rejetés : artiste différent x9, durée différente x1)
+[74/2117] ok          Django Reinhardt - Minor Swing  ->  Django Reinhardt - Minor Swing (1.00)
+[77/2117] ok          T. R. Mahalingam - Senthamizh Thaenmozhiyal  ->  T. R. Mahalingam - Senthamizh Thaenmozhiyal (Male Vocals) (0.90)
+----- collecte : échec (code 3221225786) en 0.8 min
+
+----- split_v5 : SAUTÉE (dépend de collecte)
+
+----- entrainement_v5 : SAUTÉE (dépend de split_v5)
+
+----- tempo_v5 : SAUTÉE (dépend de split_v5)
+
+----- embeddings_v5 : SAUTÉE (dépend de entrainement_v5)
+
+----- features_v5 : SAUTÉE (dépend de embeddings_v5, tempo_v5)
+
+----- v5_graine_1 : SAUTÉE (dépend de split_v5)
+
+----- v5_graine_2 : SAUTÉE (dépend de split_v5)
+
+===== Pipeline démarré le 2026-12-07 14:32 =====
+
+----- preparer : -u donnees_v5.py preparer  (14:32)
+Catalogue : 46885 chansons v4 + 2878 latines reprises de la v2 ; 10306 exclues (genre de langue, de pays ou d'humeur)
+C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py:143: UserWarning: Boolean Series key will be reindexed to match DataFrame index.
+  cat = cat[~(titre_album + " " + cat["artists"].fillna("")).str.contains(ECRITURES_NON_LATINES, regex=True)]
+Nettoyage : 2398 chansons retirées (572 chantées dans un sous-genre instrumental) ; 252 pop d'opéra et 379 blues-rock à reclasser
+Catalogue : 1022 chansons reclassées dans la famille de leur artiste
+-> ../data/catalogue_v5.csv : 33750 chansons distinctes
+track_genre
+Classical & Instrumental     1840
+Country & Folk               3529
+Electronic & Dance          12745
+Hip-Hop & R&B                 429
+Jazz & Blues                  312
+Latin                        2668
+Pop                          2101
+Reggae & World                755
+Rock & Metal                 9371
+Chansons de la liste de Thomas par famille : {'Classical & Instrumental': 149, 'Country & Folk': 174, 'Electronic & Dance': 62, 'Hip-Hop & R&B': 147, 'Jazz & Blues': 153, 'Latin': 143, 'Pop': 153, 'Reggae & World': 195, 'Rock & Metal': 105}
+
+-> Data/chansons_v5.csv : 2117 chansons
+track_genre               original_genre   
+Classical & Instrumental  ambient               61
+                          classical             52
+                          guitar                61
+                          opera                 15
+                          piano                 61
+Country & Folk            acoustic              43
+                          bluegrass             43
+                          country               42
+                          folk                  42
+                          honky-tonk            38
+                          singer-songwriter     42
+Electronic & Dance        breakbeat             14
+                          chicago-house         14
+                          club                  14
+                          deep-house            13
+                          detroit-techno        13
+                          drum-and-bass         13
+                          dub                   13
+                          dubstep               13
+                          edm                   13
+                          electro               13
+                          electronic            13
+                          hardstyle             13
+                          house                 13
+                          idm                   13
+                          minimal-techno        13
+                          progressive-house     13
+                          techno                13
+                          trance                13
+                          trip-hop              13
+Hip-Hop & R&B             hip-hop               44
+                          soul                 146
+Jazz & Blues              blues                118
+                          jazz                  59
+Latin                     latin                 50
+                          latino                50
+                          reggaeton             50
+                          salsa                 50
+                          tango                 50
+Pop                       indie-pop             63
+                          pop                   61
+                          power-pop             63
+                          synth-pop             63
+Reggae & World            dancehall            215
+                          reggae                35
+Rock & Metal              alt-rock              14
+                          black-metal           14
+                          death-metal           14
+                          emo                   13
+                          garage                13
+                          goth                  13
+                          grindcore             13
+                          grunge                13
+                          hard-rock             13
+                          heavy-metal           13
+                          industrial            13
+                          metal                 13
+                          metalcore             13
+                          psych-rock            13
+                          punk                  13
+                          punk-rock             13
+                          rock                  13
+                          rock-n-roll           13
+                          rockabilly            13
+
+Log Data/collecte_v5_log.csv : 1303 extraits repris, 814 à télécharger
+Tests manuels v5 : 60 extraits gardés -> Data/collecte_tests_v5_log.csv
+Chansons de démonstration (genre v4 -> v5) :
+  Wolfgang Amadeus Mozar Six German Dances, K.571: No.  Classical & Instrumental   -> Classical & Instrumental
+  Nickel Creek           Speak                          Country & Folk             -> Country & Folk
+  David Guetta           Crazy What Love Can Do         Electronic & Dance         -> Electronic & Dance
+  Burna Boy              Last Last                      Hip-Hop & Rap              -> exclue (dance)
+  Grover Washington, Jr. Just the Two of Us (feat. Bill Jazz & Blues               -> Jazz & Blues
+  Luis Fonsi             Despacito - Remix              Latin                      -> Latin
+  Sandra                 In The Heat Of The Night       Pop                        -> Pop
+  GASHI                  Sleeping On My Left            R&B, Soul & Funk           -> Hip-Hop & R&B
+  Gyptian                Wine Slow                      Reggae & World             -> Reggae & World
+  Dead By Sunrise        Too Late                       Rock & Metal               -> Rock & Metal
+----- preparer : ok en 0.1 min
+
+----- collecte : -u collecte_deezer.py --input Data/chansons_v5.csv --log Data/collecte_v5_log.csv --retry  (14:32)
+2117 chansons à traiter (1323 déjà dans le log)
+[7/2117] introuvable Jean-Philippe Rameau - The Arts and the Hours  (score faible (Víkingur Ólafsson - Rameau, Ólafsson: The Arts and the Hours))
+[14/2117] introuvable Georges Bizet - Carmen Suite No. 1 (Arr. E. Guiraud): IV. Séguedille  (1 résultats rejetés : artiste différent x1)
+[15/2117] introuvable Georges Bizet - Carmen Suite No. 1 (Arr. E. Guiraud): I. Prélude  (3 résultats rejetés : artiste différent x3)
+[22/2117] introuvable Andrea Bocelli - Can't Help Falling In Love - Live From Spotify, NYC / 2015  (1 résultats rejetés : artiste différent x1)
+[23/2117] ok          Richard Wagner - Die Walkure, Act III: Ride of the Valkyries  ->  Budapest Symphony Orchestra - Die Walküre, Act III: Ride of the Valkyries (1.00)
+[28/2117] ok          Camille Saint-Saëns - The Carnival of the Animals, R. 125: XIII. The Swan (Arr. for Cello and Piano)  ->  Yo-Yo Ma - The Carnival of the Animals, R. 125: XIII. The Swan (Arr. for Cello and Piano) (1.00)
+[31/2117] ok          Andrea Bocelli - Amazing Grace (arr. Mercurio)  ->  Andrea Bocelli - Amazing Grace (arr. Mercurio) (1.00)
+[34/2117] ok          Johann Sebastian Bach - Cello Suite No. 1 in G Major, BWV 1007: I. Prélude  ->  Yo-Yo Ma - Cello Suite No. 1 in G Major, BWV 1007: I. Prélude (1.00)
+[35/2117] ok          Erik Satie - Gnossienne No. 1  ->  Alena Cherny - Gnossienne No. 1 (1.00)
+[36/2117] ok          Ludwig van Beethoven - Bagatelle No. 25 in A Minor, WoO 59 "Für Elise"  ->  Igor Levit - Bagatelle No. 25 in A Minor, WoO 59 "Für Elise" (1.00)
+[39/2117] introuvable Georges Bizet - Carmen Suite No. 2: 2. Habanera  (score faible (Orchestre de Paris - Carmen Suite No. 2 : Bizet: Carmen Suite No. 2: 2. Habanera))
+[42/2117] ok          Ludwig van Beethoven - Für Elise, WoO 59  ->  Nelly Kokinos - Für Elise, WoO 59 (1.00)
+[43/2117] introuvable Elliott Jacqués - Afterthought  (aucun résultat Deezer)
+[45/2117] introuvable Leo Brouwer - An Idea  (score faible (Zsófia Boros - An Idea : Brouwer: An Idea: An Idea))
+[46/2117] introuvable Georges Bizet - Carmen Suite No. 1: 5. Les toréadors  (score faible (Orchestre de Paris - Carmen Suite No. 1 : Bizet: Carmen Suite No. 1: 5. Les toréadors))
+[47/2117] ok          Richard Wagner - Ride of the Valkyries  ->  London Symphony Orchestra - Ride of the Valkyries (1.00)
+[52/2117] introuvable Claude Debussy - Préludes / Book 1, L. 117: 8. La fille aux cheveux de lin  (score faible (Jean-Rodolphe Kars - Préludes / Book 1, L. 117 : Debussy: Préludes / Book 1, L. 117: 8. La fille aux cheveux de lin))
+[54/2117] ok          Richard Wagner - Die Walküre, WWV 86B - Concert version / Dritter Aufzug: The Ride of the Valkyries  ->  Wiener Philharmoniker - Die Walküre, WWV 86B - Concert version / Dritter Aufzug : Wagner: Die Walküre, WWV 86B - Concert version / Dritter Aufzug: The Ride of the Valkyries (1.00)
+[55/2117] ok          Richard Wagner - Lohengrin: Prelude  ->  Slovak Philharmonic Orchestra - Lohengrin: Prelude (1.00)
+
+===== Pipeline démarré le 2026-12-07 14:35 =====
+
+----- preparer : -u donnees_v5.py preparer  (14:35)
+Catalogue : 46885 chansons v4 + 2878 latines reprises de la v2 ; 10306 exclues (genre de langue, de pays ou d'humeur)
+C:\Users\renau\6GEI608_ProjetSession\cnn\donnees_v5.py:148: UserWarning: Boolean Series key will be reindexed to match DataFrame index.
+  cat = cat[~(titre_album + " " + cat["artists"].fillna("")).str.contains(ECRITURES_NON_LATINES, regex=True)]
+Nettoyage : 3223 chansons retirées (530 chantées dans un sous-genre instrumental) ; 235 pop d'opéra et 376 blues-rock à reclasser
+Catalogue : 999 chansons reclassées dans la famille de leur artiste
+-> ../data/catalogue_v5.csv : 32951 chansons distinctes
+track_genre
+Classical & Instrumental     1814
+Country & Folk               3421
+Electronic & Dance          12548
+Hip-Hop & R&B                 425
+Jazz & Blues                  304
+Latin                        2547
+Pop                          2047
+Reggae & World                754
+Rock & Metal                 9091
+Chansons de la liste de Thomas par famille : {'Classical & Instrumental': 149, 'Country & Folk': 174, 'Electronic & Dance': 61, 'Hip-Hop & R&B': 145, 'Jazz & Blues': 150, 'Latin': 142, 'Pop': 152, 'Reggae & World': 194, 'Rock & Metal': 105}
+
+-> Data/chansons_v5.csv : 2112 chansons
+track_genre               original_genre   
+Classical & Instrumental  ambient               61
+                          classical             52
+                          guitar                61
+                          opera                 15
+                          piano                 61
+Country & Folk            acoustic              43
+                          bluegrass             43
+                          country               42
+                          folk                  42
+                          honky-tonk            38
+                          singer-songwriter     42
+Electronic & Dance        breakbeat             14
+                          chicago-house         14
+                          club                  14
+                          deep-house            13
+                          detroit-techno        13
+                          drum-and-bass         13
+                          dub                   13
+                          dubstep               13
+                          edm                   13
+                          electro               13
+                          electronic            13
+                          hardstyle             13
+                          house                 13
+                          idm                   13
+                          minimal-techno        13
+                          progressive-house     13
+                          techno                13
+                          trance                13
+                          trip-hop              13
+Hip-Hop & R&B             hip-hop               44
+                          soul                 145
+Jazz & Blues              blues                116
+                          jazz                  57
+Latin                     latin                 50
+                          latino                50
+                          reggaeton             50
+                          salsa                 50
+                          tango                 50
+Pop                       indie-pop             63
+                          pop                   61
+                          power-pop             63
+                          synth-pop             63
+Reggae & World            dancehall            215
+                          reggae                35
+Rock & Metal              alt-rock              14
+                          black-metal           14
+                          death-metal           14
+                          emo                   13
+                          garage                13
+                          goth                  13
+                          grindcore             13
+                          grunge                13
+                          hard-rock             13
+                          heavy-metal           13
+                          industrial            13
+                          metal                 13
+                          metalcore             13
+                          psych-rock            13
+                          punk                  13
+                          punk-rock             13
+                          rock                  13
+                          rock-n-roll           13
+                          rockabilly            13
+
+Log Data/collecte_v5_log.csv : 1304 extraits repris, 817 à télécharger
+Tests manuels v5 : 60 extraits gardés -> Data/collecte_tests_v5_log.csv
+Chansons de démonstration (genre v4 -> v5) :
+  Wolfgang Amadeus Mozar Six German Dances, K.571: No.  Classical & Instrumental   -> Classical & Instrumental
+  Nickel Creek           Speak                          Country & Folk             -> Country & Folk
+  David Guetta           Crazy What Love Can Do         Electronic & Dance         -> Electronic & Dance
+  Burna Boy              Last Last                      Hip-Hop & Rap              -> exclue (dance)
+  Grover Washington, Jr. Just the Two of Us (feat. Bill Jazz & Blues               -> Jazz & Blues
+  Luis Fonsi             Despacito - Remix              Latin                      -> Latin
+  Sandra                 In The Heat Of The Night       Pop                        -> Pop
+  GASHI                  Sleeping On My Left            R&B, Soul & Funk           -> Hip-Hop & R&B
+  Gyptian                Wine Slow                      Reggae & World             -> Reggae & World
+  Dead By Sunrise        Too Late                       Rock & Metal               -> Rock & Metal
+----- preparer : ok en 0.1 min
+
+----- collecte : -u collecte_deezer.py --input Data/chansons_v5.csv --log Data/collecte_v5_log.csv --retry  (14:35)
+2112 chansons à traiter (1324 déjà dans le log)
+[7/2112] ok          Jean-Philippe Rameau - The Arts and the Hours  ->  Víkingur Ólafsson - Rameau, Ólafsson: The Arts and the Hours (1.00)
+[14/2112] ok          Georges Bizet - Carmen Suite No. 1 (Arr. E. Guiraud): IV. Séguedille  ->  Barcelona Symphony Orchestra - Carmen Suite No. 1 (Arr. E. Guiraud): IV. Séguedille (1.00)
+[15/2112] ok          Georges Bizet - Carmen Suite No. 1 (Arr. E. Guiraud): I. Prélude  ->  Barcelona Symphony Orchestra - Carmen Suite No. 1 (Arr. E. Guiraud): I. Prélude (1.00)
+[22/2112] ok          Richard Wagner - Die Walkure, Act III: Ride of the Valkyries  ->  Mariss Jansons - Wagner: Die Walküre, Act 3: Ride of the Valkyries (0.87)
+[28/2112] ok          Camille Saint-Saëns - The Carnival of the Animals, R. 125: XIII. The Swan (Arr. for Cello and Piano)  ->  Isata Kanneh-Mason - The Carnival of the Animals, R. 125 : Saint-Saëns: The Carnival of the Animals, R. 125: XIII. The Swan (0.95)
+[30/2112] ok          Andrea Bocelli - Amazing Grace (arr. Mercurio)  ->  Andrea Bocelli - Amazing Grace (arr. Mercurio) (1.00)
+[31/2112] ok          Andrea Bocelli - Return To Love  ->  Andrea Bocelli - Return To Love (1.00)
+[34/2112] ok          Johann Sebastian Bach - Cello Suite No. 1 in G Major, BWV 1007: I. Prélude  ->  Yo-Yo Ma - Cello Suite No. 1 in G Major, BWV 1007: I. Prélude (1.00)
+[35/2112] ok          Erik Satie - Gnossienne No. 1  ->  Erik Satie - Gnossienne No.1 (1.00)
+[36/2112] ok          Ludwig van Beethoven - Bagatelle No. 25 in A Minor, WoO 59 "Für Elise"  ->  Igor Levit - Bagatelle No. 25 in A Minor, WoO 59 "Für Elise" (1.00)
+[38/2112] ok          Georges Bizet - Carmen Suite No. 2: 2. Habanera  ->  Vladimir Golschmann - Bizet: Carmen, Suite No. 2, Habanera (From Tv Serie: "Mozart in the Jungel" S3, E6 Symphony of Red Tape) (0.96)
+[39/2112] ok          Georges Bizet - Carmen Suite No. 1: 5. Les toréadors  ->  Orchestre de Paris - Carmen Suite No. 1 : Bizet: Carmen Suite No. 1: 5. Les toréadors (0.95)
+[42/2112] ok          Ludwig van Beethoven - Für Elise, WoO 59  ->  Nelly Kokinos - Für Elise, WoO 59 (1.00)
+[43/2112] introuvable Elliott Jacqués - Afterthought  (aucun résultat Deezer)
+[45/2112] ok          Leo Brouwer - An Idea  ->  Zsófia Boros - An Idea : Brouwer: An Idea: An Idea (1.00)
+[46/2112] ok          Richard Wagner - Ride of the Valkyries  ->  Richard Wagner - Apocalypse Now: Ride of the Valkyries (1.00)
+[47/2112] ok          Richard Wagner - Die Walküre, WWV 86B - Concert version / Dritter Aufzug: The Ride of the Valkyries  ->  Wiener Philharmoniker - Die Walküre, WWV 86B - Concert version / Dritter Aufzug : Wagner: Die Walküre, WWV 86B - Concert version / Dritter Aufzug: The Ride of the Valkyries (1.00)
+[52/2112] ok          Claude Debussy - Préludes / Book 1, L. 117: 8. La fille aux cheveux de lin  ->  Claudio Constantini - Preludes, Book 1, L. 117: No. 8, La fille aux cheveux de lin (0.97)
+[54/2112] ok          Andrea Bocelli - Love In Portofino  ->  Andrea Bocelli - Love In Portofino (1.00)
+[55/2112] ok          Richard Wagner - Lohengrin: Prelude  ->  Slovak Philharmonic Orchestra - Lohengrin: Prelude (1.00)
+[60/2112] ok          Claude Debussy - Deux Arabesques, L66: No. 1: Andantino con moto  ->  Claude Debussy - Deux Arabesques, L66. No. 1. Andantino con moto (1.00)
+[61/2112] ok          Tobias Berntsson - Fields Of Gold  ->  Tobias Berntsson - Fields Of Gold (1.00)
+[62/2112] ok          Georges Bizet - Carmen Suite No. 2: II. Habanera  ->  Orchestre symphonique de Montréal - Carmen Suite No. 2 : Bizet: Carmen Suite No. 2: II. Habanera (Act I) (0.85)
+[65/2112] ok          Michael Harrison - Revelation: Music in Pure Intonation: Night Vigil II  ->  Michael Harrison - Revelation, Music in Pure Intonation: Night Vigil II (1.00)
+[66/2112] ok          Hariprasad Chaurasia - Bhupali  ->  Hariprasad Chaurasia - Bhupali (1.00)
+[67/2112] ok          M. S. Subbulakshmi - Pibare Ramarasam - Yamunakalyani - Adi  ->  M. S. Subbulakshmi - Pibare Ramarasam - Yamunakalyani - Adi (1.00)
+[68/2112] introuvable Anna Kitkowska - As It Was  (10 résultats rejetés : artiste différent x10)
+[71/2112] introuvable Sirkazhi Govindarajan - Vettri Venduma  (1 résultats rejetés : artiste différent x1)
+[72/2112] ok          Hariprasad Chaurasia - Jogiya  ->  Hariprasad Chaurasia - Jogiya (1.00)
+[73/2112] ok          Christoph Willibald Gluck - Orfeo Ed Euridice: Dance of the Blessed Spirits (Act II)  ->  Edward Beckett - Gluck: Orfeo ed Euridice, Act II: Ballo. The Dance of the Blessed Spirits (0.80)
+[74/2112] ok          Django Reinhardt - Minor Swing  ->  Django Reinhardt - Minor Swing (1.00)
+[77/2112] ok          T. R. Mahalingam - Senthamizh Thaenmozhiyal  ->  T. R. Mahalingam - Senthamizh Thaenmozhiyal (Male Vocals) (0.90)
+[78/2112] ok          Mahesh Raghvan - Thillana 2.0 - Dhanashree (feat. Sharanya Srinivas)  ->  Mahesh Raghvan - Thillana 2.0 - Dhanashree (feat. Sharanya Srinivas) (1.00)
+[79/2112] introuvable Rattan Mohan Sharma - Mahamrityunjay Mantra  (10 résultats rejetés : artiste différent x1, durée différente x9)
+[80/2112] ok          Lasse Ivonen - All of Me  ->  Lasse Ivonen - All of Me (1.00)
+[83/2112] ok          Manik Varma - Amrutahuni God  ->  Manik Verma - Amrutahuni God (1.00)
+[84/2112] ok          Ram Narayan - Raga Baïragi-Bhaïrav - Drut Tîn-Tal  ->  Ram Narayan - Raga Baïragi-Bhaïrav (Drut Tîn-Tal) (0.90)
+[85/2112] ok          Niladri Kumar - Dream (Raag Tilak Nat) [Radio Edit]  ->  Niladri Kumar - Dream (Raag Tilak Nat) (Radio Edit) (1.00)
+[86/2112] ok          Finlep - Hitchhiking  ->  Finlep - Hitchhiking (1.00)
+[89/2112] introuvable M. Balamuralikrishna - Chinna Kannan  (1 résultats rejetés : durée différente x1)
+[90/2112] ok          Sarah Watson - Stargaze  ->  Sarah Watson - Stargaze (1.00)
+[91/2112] ok          Madurai Somasundaram - Maruthamalai Maamaniye  ->  Madurai Somasundaram - Maruthamalai Maamaniye (1.00)
+[92/2112] ok          Ichika Nito - Ethereal Feel  ->  Ichika Nito - Ethereal Feel (1.00)
+[95/2112] ok          Rajhesh Vaidhya - Thillana - Dhanashree - Adi  ->  Rajesh Vaidhya - Thillana - Dhanashree - Adi (1.00)
+[96/2112] ok          Purbayan Chatterjee - Sargam Surge  ->  Purbayan Chatterjee - Sargam Surge (1.00)
+[97/2112] ok          Prasad Sawkar - Uth Pandharichya Raaja  ->  Prasad Sawkar - Uth Pandharichya Raaja (1.00)
+[98/2112] ok          Josephine Forrester - Silent Sigh  ->  Josephine Forrester - Silent Sigh (1.00)
+[101/2112] ok          M. Balamuralikrishna - Shukalambharadharam  ->  M. Balamuralikrishna - Shukalambharadharam (1.00)
+[102/2112] ok          Mambalam Sisters - Slokam  ->  Mambalam Sisters - Slokam (1.00)
+[103/2112] ok          M. S. Subbulakshmi - Aggini Endrariyayo  ->  M. S. Subbulakshmi - Aggini Endrariyayo (1.00)
+[104/2112] ok          Henrik Janson - Milano  ->  Henrik Janson - Milano (1.00)
+[107/2112] ok          Niladri Kumar - Alhaiya in France  ->  Niladri Kumar - Alhaiya in France (1.00)
+[108/2112] ok          Nithyasree - Lambhodharaya  ->  Nithyasree - Lambhodharaya (1.00)
+[109/2112] introuvable Shivkumar Sharma - Santoor  (score faible (Pandit Shivkumar Sharma - Together On A Musical Journey))
+[110/2112] ok          Ivan Bielsa - Struck By Clouds  ->  Ivan Bielsa - Struck By Clouds (1.00)
+[113/2112] ok          Bhimsen Joshi - Tirtha Vithal Kshetra Vithal  ->  Pt. Bhimsen Joshi - Tirtha Vithal Kshetra Vithal (1.00)
+[114/2112] ok          Radha Jayalakshmi - Thiruchenduril  ->  Radha Jayalakshmi - Thiruchenduril (1.00)
+[115/2112] ok          Bhimsen Joshi - Taal Bole Chipalia  ->  Pt. Bhimsen Joshi - Taal Bole Chipalia (1.00)
+[116/2112] ok          Alexia Mathieu - Feelings You Cannot Hide  ->  Alexia Mathieu - Feelings You Cannot Hide (1.00)
+[119/2112] ok          Bickram Ghosh - Rasiya  ->  Bickram Ghosh - Rasiya (1.00)
+[120/2112] ok          Edy Hafler - Time after Time  ->  Edy Hafler - Time after Time (Guitar Solo) (0.90)
+[123/2112] ok          Pat Martino - Both Sides Now  ->  Pat Martino - Both Sides Now (1.00)
+[126/2112] ok          Wes Montgomery - Polka Dots And Moonbeams  ->  Wes Montgomery - Polka Dots and Moonbeams (1.00)
+[129/2112] ok          Pat Metheny - And I Love Her  ->  Pat Metheny - And I Love Her (1.00)
+[132/2112] ok          Viktor Kvist - The Times They Are a-Changin’  ->  Viktor Kvist - The Times They Are a-Changin’ (1.00)
+[135/2112] ok          Django Reinhardt - Brazil  ->  Django Reinhardt - Brazil (1.00)
+
+===== Pipeline démarré le 2026-12-07 14:45 =====
+
+----- preparer : -u donnees_v5.py preparer  (14:45)
+Catalogue : 46885 chansons v4 + 2878 latines reprises de la v2 ; 10807 exclues (genre de langue, de pays ou d'humeur)
+Nettoyage : 3450 chansons retirées (524 chantées dans un sous-genre instrumental) ; 235 pop d'opéra et 356 blues-rock à reclasser
+Catalogue : 1272 chansons reclassées dans la famille de leur artiste
+-> ../data/catalogue_v5.csv : 32372 chansons distinctes
+track_genre
+Classical & Instrumental     1525
+Country & Folk               3416
+Electronic & Dance          12186
+Hip-Hop & R&B                 533
+Jazz & Blues                  257
+Latin                        2563
+Pop                          2127
+Reggae & World                740
+Rock & Metal                 9025
+Chansons de la liste de Thomas par famille : {'Classical & Instrumental': 168, 'Country & Folk': 174, 'Electronic & Dance': 48, 'Hip-Hop & R&B': 143, 'Jazz & Blues': 102, 'Latin': 141, 'Pop': 154, 'Reggae & World': 186, 'Rock & Metal': 105}
+
+-> Data/chansons_v5.csv : 2043 chansons
+track_genre               original_genre   
+Classical & Instrumental  ambient               72
+                          classical             24
+                          guitar                72
+                          opera                 10
+                          piano                 72
+Country & Folk            acoustic              43
+                          bluegrass             43
+                          country               42
+                          folk                  42
+                          honky-tonk            38
+                          singer-songwriter     42
+Electronic & Dance        breakbeat             14
+                          chicago-house         14
+                          club                  14
+                          deep-house            14
+                          detroit-techno        14
+                          drum-and-bass         14
+                          dub                   14
+                          dubstep               14
+                          edm                   14
+                          electronic            14
+                          hardstyle             14
+                          house                 14
+                          idm                   14
+                          minimal-techno        14
+                          progressive-house     14
+                          techno                14
+                          trance                13
+                          trip-hop              13
+Hip-Hop & R&B             hip-hop               41
+                          soul                 144
+Jazz & Blues              blues                 74
+                          jazz                  34
+Latin                     latin                 47
+                          latino                51
+                          reggaeton             51
+                          salsa                 51
+                          tango                 50
+Pop                       indie-pop             65
+                          pop                   55
+                          power-pop             65
+                          synth-pop             65
+Reggae & World            dancehall            228
+                          reggae                22
+Rock & Metal              alt-rock              14
+                          black-metal           14
+                          death-metal           14
+                          emo                   13
+                          garage                13
+                          goth                  13
+                          grindcore             13
+                          grunge                13
+                          hard-rock             13
+                          heavy-metal           13
+                          industrial            13
+                          metal                 13
+                          metalcore             13
+                          psych-rock            13
+                          punk                  13
+                          punk-rock             13
+                          rock                  13
+                          rock-n-roll           13
+                          rockabilly            13
+
+Log Data/collecte_v5_log.csv : 1417 extraits repris, 781 à télécharger
+Tests manuels v5 : 60 extraits gardés -> Data/collecte_tests_v5_log.csv
+Chansons de démonstration (genre v4 -> v5) :
+  Wolfgang Amadeus Mozar Six German Dances, K.571: No.  Classical & Instrumental   -> Classical & Instrumental
+  Nickel Creek           Speak                          Country & Folk             -> Country & Folk
+  David Guetta           Crazy What Love Can Do         Electronic & Dance         -> Electronic & Dance
+  Burna Boy              Last Last                      Hip-Hop & Rap              -> exclue (dance)
+  Grover Washington, Jr. Just the Two of Us (feat. Bill Jazz & Blues               -> Jazz & Blues
+  Luis Fonsi             Despacito - Remix              Latin                      -> Latin
+  Sandra                 In The Heat Of The Night       Pop                        -> Pop
+  GASHI                  Sleeping On My Left            R&B, Soul & Funk           -> Hip-Hop & R&B
+  Gyptian                Wine Slow                      Reggae & World             -> Reggae & World
+  Dead By Sunrise        Too Late                       Rock & Metal               -> Rock & Metal
+----- preparer : ok en 0.1 min
+
+----- collecte : -u collecte_deezer.py --input Data/chansons_v5.csv --log Data/collecte_v5_log.csv --retry  (14:45)
+2043 chansons à traiter (1424 déjà dans le log)
+[43/2043] introuvable Elliott Jacqués - Afterthought  (aucun résultat Deezer)
+[51/2043] introuvable Anna Kitkowska - As It Was  (10 résultats rejetés : artiste différent x10)
+[81/2043] ok          Viktor Kvist - The Times They Are a-Changin’  ->  Viktor Kvist - The Times They Are a-Changin’ (1.00)
+[84/2043] ok          Toledo Heights - A Few Reasons  ->  Toledo Heights - A Few Reasons (1.00)
+[87/2043] ok          Azur - Outerinho  ->  Azur - Outerinho (1.00)
+[90/2043] ok          John A. Nilson - Tarregas Bodega  ->  John A. Nilson - Tarregas Bodega (1.00)
+[93/2043] ok          Marta Jobim - Passing Rain  ->  Marta Jobim - Passing Rain (1.00)
+[96/2043] ok          Ichika Nito - Awakening  ->  Ichika Nito - Awakening (1.00)
+[99/2043] ok          Dieter Huber - Zitronen Garten  ->  Dieter Huber - Zitronen Garten (1.00)
+[102/2043] ok          Kaspar Mann - Ordino  ->  Kaspar Mann - Ordino (1.00)
+[105/2043] ok          August Flendahl - Waterfall  ->  August Flendahl - Waterfall (1.00)
+[108/2043] ok          Josephine Forrester - The Other Side Of The Sun  ->  Josephine Forrester - The Other Side Of The Sun (1.00)
+[111/2043] ok          Nelson Gomes - Valsa e Vinho  ->  Nelson Gomes - Valsa e Vinho (1.00)
+[114/2043] ok          Tobias Berntsson - Your Song  ->  Tobias Berntsson - Your Song (1.00)
+[117/2043] ok          Oliver Young - Solus  ->  Oliver Young - Solus (1.00)
+[120/2043] ok          Joseph Sullinger - Every Breath You Take  ->  Joseph Sullinger - Every Breath You Take (1.00)
+[123/2043] ok          Ichika Nito - Isolation  ->  Ichika Nito - Isolation (1.00)
+[126/2043] ok          Gabriella Vargas Luna - Night Sky  ->  Gabriella Vargas Luna - Night Sky (1.00)
+[129/2043] ok          Michele Leao - Las Rosas  ->  Michele Leao - Las Rosas (1.00)
+[132/2043] ok          Emanuel Nord - Light Touch  ->  Emanuel Nord - Light Touch (1.00)
+[135/2043] ok          Robert Lowe - Low Hanging Fruit  ->  Robert Lowe - Low Hanging Fruit (1.00)
+[138/2043] ok          Ken Navarro - When We Dance  ->  Ken Navarro - When We Dance (1.00)
+[141/2043] ok          Ichika Nito - Orb  ->  Ichika Nito - Orb (1.00)
+[144/2043] ok          Anila Mirela - Vesuvio  ->  Anila Mirela - Vesuvio (1.00)
+[147/2043] ok          Ivan Bielsa - Salut Sandro  ->  Ivan Bielsa - Salut Sandro (1.00)
+[150/2043] ok          Helena Timmers - Nell'angolo  ->  Helena Timmers - Nell'angolo (1.00)
+[153/2043] ok          Andreas Dalvik - Super Trouper  ->  Andreas Dalvik - Super Trouper (1.00)
+[156/2043] ok          Felix Trapp - Die Wanderbiene  ->  Felix Trapp - Die Wanderbiene (1.00)
+[159/2043] ok          Little Symphony - Norbourn  ->  Little Symphony - Norbourn (1.00)
+[162/2043] ok          Ichika Nito - thinking of you  ->  Ichika Nito - thinking of you (1.00)
+[165/2043] ok          Robert Lowe - Just Dipping My Toe  ->  Robert Lowe - Just Dipping My Toe (1.00)
+[168/2043] ok          Fredrik Johansson - Unspoken  ->  Fredrik Johansson - Unspoken (1.00)
+[171/2043] ok          Edy Hafler - Imagine  ->  Edy Hafler - Imagine (Guitar Solo) (0.90)
+[174/2043] ok          R.B James - Let Me Reach That Mountain  ->  R.B James - Let Me Reach That Mountain (1.00)
+[177/2043] ok          paniyolo - Color  ->  Paniyolo - Color (1.00)
+[180/2043] ok          Agustín Amigó - Telémaco  ->  Agustin Amigo - Telémaco (1.00)
+[183/2043] ok          Liam Stoler - Satellites  ->  Liam Stoler - Satellites (1.00)
+[186/2043] ok          Viktor Kvist - What Are You Doing the Rest of Your Life?  ->  Viktor Kvist - What Are You Doing the Rest of Your Life? (1.00)
+[189/2043] ok          Mae Ji-Yoon - Vibrations  ->  Mae Ji-Yoon - Vibrations (1.00)
+[192/2043] ok          Mats Bergström - Why Me  ->  Mats Bergström - Why Me (1.00)
+[195/2043] ok          Liad Abraham - Mad World  ->  Liad Abraham - Mad World (1.00)
+[198/2043] ok          Liad Abraham - Take on Me  ->  Liad Abraham - Take on Me (1.00)
+[201/2043] ok          Allan Soderbergh - Still So Beautiful  ->  Allan Soderbergh - Still So Beautiful (1.00)
+[204/2043] ok          Tyler Terrance - Fernweh  ->  Tyler Terrance - Fernweh (1.00)
+[207/2043] ok          Marc Holland - Lovers  ->  Marc Holland - Lovers (1.00)
+[210/2043] ok          Oscar Roland - In Love Again  ->  Oscar Roland - In Love Again (1.00)
+[213/2043] ok          Acoustic Guitar Collective - Don't Know Why  ->  Acoustic Guitar Collective - Don't Know Why (1.00)
+[216/2043] ok          Oli Bloom - Sancy  ->  Oli Bloom - Sancy (1.00)
+[219/2043] ok          Project AER - Light in the Sky  ->  Project AER - Light in the Sky (1.00)
+[222/2043] ok          Guus Dielissen - Hold On (Instrumental Guitar)  ->  Guus Dielissen - Hold On (Instrumental Guitar) (Instrumental) (0.90)
+[225/2043] ok          Lance Allen - Lonely Dreaming  ->  Lance Allen - Lonely Dreaming (1.00)
+[228/2043] ok          Joseph Sullinger - And I Love Her  ->  Joseph Sullinger - And I Love Her (1.00)
+[231/2043] ok          Moon Guitar - Struna  ->  Moon Guitar - Struna (1.00)
+[234/2043] ok          Robert Lowe - It's a Small World After All  ->  Robert Lowe - It's a Small World After All (1.00)
+[237/2043] ok          Andreas Borkental - Olomana  ->  Andreas Borkental - Olomana (1.00)
+[240/2043] ok          Jesse Cook - Canción Triste  ->  Jesse Cook - Canción Triste (1.00)
+[243/2043] ok          Mac Lawlor - Adenau  ->  Mac Lawlor - Adenau (1.00)
+[246/2043] ok          Dieter Huber - Ao Clarear  ->  Dieter Huber - Ao Clarear (1.00)
+[249/2043] introuvable Agustín Amigó - My Heart Will Go On - Acoustic  (10 résultats rejetés : artiste différent x10)
+[255/2043] ok          George Jones - The One I Loved Back Then (The Corvette Song)  ->  George Jones - The One I Loved Back Then (The Corvette Song) (1.00)
+[261/2043] ok          Faron Young - Hello Walls  ->  Faron Young - Hello Walls (1.00)
+[267/2043] ok          Ernest Tubb - Thanks A Lot  ->  Ernest Tubb - Thanks A Lot (1.00)
+[273/2043] ok          George Jones - He Stopped Loving Her Today  ->  George Jones - He Stopped Loving Her Today (1.00)
+[279/2043] ok          Hank Williams - Jambalaya (On The Bayou)  ->  Hank Williams - Jambalaya (On The Bayou) (1.00)
+[282/2043] ok          Sarah Jarosz - I Still Haven't Found What I'm Looking For  ->  Sarah Jarosz - I Still Haven't Found What I'm Looking For (1.00)
+[285/2043] ok          Hank Williams - I Saw The Light  ->  Hank Williams - I Saw the Light (1.00)
+[288/2043] ok          The Devil Makes Three - Old Number Seven  ->  The Devil Makes Three - Old Number Seven (1.00)
