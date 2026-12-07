@@ -32,7 +32,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(ICI, ".."))
 TESTS = os.path.join(ICI, "Data", "tests_10.csv")
 RESULTS_DIR = os.path.join(ICI, "Data", "resultats")
-CATALOGUE = "data/playlist_1_full_regrouped_v2.csv"     # celui sur lequel knn_model.pkl est ajusté
+CATALOGUE = "data/playlist_1_full_regrouped_v4.csv"     # celui sur lequel knn_model.pkl est ajusté
 
 
 def norm(s):

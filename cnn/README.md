@@ -6,78 +6,110 @@ Toutes les commandes se lancent depuis ce dossier (`cnn/`). Installation : voir 
 
 | Fichier | Rôle |
 |---|---|
-| `collecte_deezer.py` | Télécharge les extraits Deezer de 30 s d'une liste de chansons (`Data/chansons.csv` par défaut) |
-| `deezer_dataset.py` | Séparation 80/10/10 par artiste (`Data/split_deezer.csv`), segments de 3 s, mel-spectrogrammes (96 bandes), cache |
+| `collecte_deezer.py` | Télécharge les extraits Deezer de 30 s d'une liste de chansons (reprise possible, log par chanson) |
+| `donnees_v4.py` | Jeu final : liste v4 nettoyée de Thomas, reprise des extraits déjà téléchargés, séparation 80/10/10 par artiste (`Data/split_deezer_v4.csv`) |
+| `deezer_dataset.py` | Segments de 3 s, mel-spectrogrammes (96 bandes), cache ; première séparation (`Data/split_deezer.csv`) |
 | `cnn.py` | Réseau CNN 2D : 4 blocs conv (BatchNorm et Dropout en option), méthode `embed` (128 valeurs) |
-| `cnn_train_deezer.py` | Entraînement, validation, arrêt anticipé, test, matrice de confusion (options : `--feature mfcc`, `--no-batchnorm`, `--dropout`, `--weight-decay`, `--augment`) |
+| `cnn_train_deezer.py` | Entraînement, validation, arrêt anticipé, test, matrice de confusion (options : `--feature mfcc`, `--no-batchnorm`, `--dropout`, `--weight-decay`, `--augment`, `--seed`, `--split-file`) |
 | `resume_resultats.py` | Tableau de toutes les expériences (`Data/resultats/resume.csv`) |
 | `export_embeddings.py` | Embeddings du CNN : 128 valeurs par chanson (centrées, norme 1) |
 | `tempo_audio.py` | Tempo mesuré sur le signal (détection des temps, librosa) |
 | `regression_features.py` | PMC : embeddings → 9 features de type Spotify, pour le k-NN |
 | `predire_chanson.py` | Analyse d'un fichier audio quelconque : genre, top 3, features (`--recommander` : k-NN) |
-| `evaluer_tests.py` | Évaluation sur les chansons jamais vues de `../data/manual_testing_samples.csv` |
+| `evaluer_tests.py` | Évaluation sur des chansons jamais vues (`../data/manual_testing_samples.csv` par défaut, ou `--log/--samples`) |
+| `tester_knn.py` | k-NN de recommandation sur 10 chansons : vraies features (k-NN seul) contre features prédites par le CNN |
 | `renommer_extraits.py` | Renomme des extraits de test en « Artiste - Titre.mp3 » |
-| `donnees_supplementaires.py` | Agrandit l'entraînement (listes v3) sans toucher à la validation ni au test |
-| `ensemble.py` | Moyenne ± écart-type de plusieurs entraînements, et ensemble (moyenne des probabilités) |
-| `pipeline.py` | Séquence complète sans intervention : données supplémentaires, entraînements, évaluations |
+| `extrait_manuel.py` | Télécharge un extrait Deezer choisi à la main quand la recherche automatique échoue |
+| `donnees_supplementaires.py` | Essai précédent : entraînement agrandi (`Data/split_deezer_plus.csv`), validation et test inchangés |
+| `ensemble.py` | Moyenne ± écart-type de plusieurs entraînements, et ensemble (moyenne des probabilités) sur un même test |
+| `pipeline.py` | Séquence complète sans intervention (liste v4 : collecte, séparation, 3 graines, évaluations) |
 
 | Données | Contenu |
 |---|---|
-| `Data/chansons.csv` | Liste des 2 000 chansons (features Spotify, genre) utilisée pour la collecte |
-| `Data/collecte_log.csv` | Résultat de la collecte : 1 812 extraits valides (`ok`), 180 introuvables, 8 exclus |
-| `Data/split_deezer.csv` | Séparation commune entraînement / validation / test (1 449 / 181 / 182 chansons, aucun artiste partagé) |
-| `Data/collecte_tests_log.csv` | Collecte des chansons de test manuelles (86 extraits sur 100) |
-| `Data/resultats/` | Poids, résultats (json), matrices de confusion, embeddings et features du modèle final |
+| `Data/chansons_v4.csv` | Liste v4 de Thomas (4 000 chansons, 400 par genre) moins les chansons et artistes des tests manuels : 3 872 |
+| `Data/collecte_v4_log.csv` | Collecte v4 : 3 677 extraits valides |
+| `Data/split_deezer_v4.csv` | Séparation finale : 3 032 / 305 / 340 chansons, aucun artiste partagé |
+| `Data/chansons.csv`, `Data/collecte_log.csv`, `Data/split_deezer.csv` | Premier jeu (2 000 chansons, 1 812 extraits, 1 449 / 181 / 182) |
+| `Data/chansons_supplementaires.csv`, `Data/split_deezer_plus.csv` | Essai d'entraînement agrandi (3 068 chansons) |
+| `Data/collecte_tests_log.csv` | Chansons de test manuelles (86 extraits sur 100) |
+| `Data/tests_10.csv`, `Data/collecte_tests10_log.csv` | Les 10 chansons de la démonstration (une par genre) |
+| `Data/resultats/` | Poids, résultats (json), matrices de confusion, embeddings, features prédites, journal du pipeline |
 
 L'audio (`Data/audio_deezer/`, `Data/audio_tests/`) et le cache (`Data/cache_deezer/`) ne sont pas dans le dépôt.
 
 ## Chaîne complète
 
 ```
-python collecte_deezer.py                 # ~20 min ; MP3 dans Data/audio_deezer/
-python deezer_dataset.py                  # séparation par artiste
-python cnn_train_deezer.py --weight-decay 1e-4 --augment --dropout 0.5   # modèle final
-python resume_resultats.py
+python pipeline.py                        # tout, sans intervention (~4 h), ou étape par étape :
+
+python donnees_v4.py preparer
+python collecte_deezer.py --input Data/chansons_v4.csv --log Data/collecte_v4_log.csv
+python donnees_v4.py split
+python cnn_train_deezer.py --weight-decay 1e-4 --augment --dropout 0.5 --split-file Data/split_deezer_v4.csv --suffixe v4
+python tempo_audio.py Data/split_deezer_v4.csv
 python export_embeddings.py
-python tempo_audio.py                     # ~15 min, une fois
 python regression_features.py
 python evaluer_tests.py
+python resume_resultats.py
 ```
 
-Le modèle final est `mel_do0.5_wd0.0001_aug` (mel-spectrogrammes, BatchNorm, dropout 0,5,
-weight decay 1e-4, SpecAugment) : c'est le meilleur en validation, et le modèle par défaut des scripts.
+Le modèle final est `mel_do0.5_wd0.0001_aug_v4` : mel-spectrogrammes, BatchNorm, dropout 0,5,
+weight decay 1e-4, SpecAugment (configuration choisie en validation sur le premier jeu), entraîné sur la
+liste v4 nettoyée. C'est le modèle par défaut des scripts et de la démo.
 
 ## Résultats
 
-Classification (test, 182 chansons d'artistes jamais vus à l'entraînement) :
+### 1. Choix de la configuration (premier jeu, test de 182 chansons d'artistes jamais vus)
 
 | Expérience | Par segment (3 s) | Par chanson (vote) |
 |---|---|---|
-| **Final : wd 1e-4 + SpecAugment + dropout 0,5** | **47,0 %** | **54,4 %** |
+| **wd 1e-4 + SpecAugment + dropout 0,5** | **47,0 %** | **54,4 %** |
 | Référence : BatchNorm, dropout 0,3 | 40,3 % | 52,7 % |
 | MFCC au lieu du mel | 44,0 % | 51,1 % |
 | Weight decay seul | 42,3 % | 49,5 % |
 | SpecAugment seul | 43,4 % | 47,8 % |
 | Sans BatchNorm ni dropout | 40,1 % | 47,3 % |
 
-Plusieurs graines (même configuration finale, même test) et ensembles :
+Plusieurs graines sur ce test : 53,1 % ± 1,4 (1 449 chansons), 55,5 % ± 3,9 (3 068 chansons, `_plus`).
+Doubler l'entraînement ne donnait qu'un gain dans la variation entre graines.
 
-| Entraînement | Graines | Par chanson | Par segment | Ensemble (chansons / segments) |
-|---|---|---|---|---|
-| 1 449 chansons (actuel) | 3 | 53,1 % ± 1,4 | 46,6 % ± 0,8 | 53,8 % / 49,8 % |
-| 3 068 chansons (agrandi, `_plus`) | 2 | 55,5 % ± 3,9 | 47,2 % ± 0,3 | 55,5 % / 47,9 % |
+### 2. Données nettoyées (v4) : tous les modèles sur le même test de 340 chansons
 
-Doubler l'entraînement ne donne qu'un gain de 1 à 2 points, dans la variation entre graines :
-la quantité de données n'est pas le facteur limitant.
+Aucun des modèles n'a vu d'artiste de ce test (les artistes gardent leur ensemble d'une séparation à l'autre).
 
-Chansons jamais vues (`manual_testing_samples`, 86 extraits) : 48,8 % de genre exact, 79,1 % dans le top 3
-(modèle agrandi : 48,8 % et 77,9 %).
+| Modèles (configuration finale) | Entraînement | Par chanson | Ensemble |
+|---|---|---|---|
+| Premier jeu, 3 graines | 1 449 chansons | 42,3 % (43,5 / 41,2 / 42,1) | — |
+| Agrandi, 2 graines | 3 068 chansons (listes v3, non nettoyées) | 50,3 % (50,3 / 50,3) | — |
+| **Liste v4, 3 graines** | **3 032 chansons nettoyées** | **52,5 % ± 3,6** (53,2 / 48,5 / 55,6) | **55,0 %** |
 
-Recommandation (precision@10 de genre, test) : embeddings CNN 38,4 %, features Spotify 28,0 %, hasard 10 %.
+À taille égale, le nettoyage apporte environ 2 points (de l'ordre de la variation entre graines) ;
+face au premier jeu, la quantité et le nettoyage ensemble apportent environ 10 points.
 
-Prédiction des features (R², test) : loudness 0,85, energy 0,82, acousticness 0,74, danceability 0,63,
-instrumentalness 0,63, valence 0,56, speechiness 0,38, liveness ≈ 0 ; tempo mesuré sur le signal
-(65 % à ±4 %, 82 % en acceptant le double ou la moitié).
+### 3. Chansons jamais vues (`manual_testing_samples`, 86 extraits)
+
+| Modèle | Genre exact | Top 3 |
+|---|---|---|
+| **Final (v4)** | **46,5 %** | **76,7 %** |
+| Premier jeu | 48,8 % | 79,1 % |
+
+L'écart (2 chansons) n'est pas significatif ; le premier modèle avait vu certains de ces artistes à
+l'entraînement, le modèle v4 aucun.
+
+### 4. Features et recommandation (modèle final, test de 340 chansons)
+
+Prédiction des features (R², PMC) : loudness 0,83, energy 0,81, acousticness 0,74, instrumentalness 0,71,
+danceability 0,64, valence 0,56, speechiness 0,46, liveness ≈ 0 ; tempo mesuré sur le signal :
+66 % à ±4 %, 81 % en acceptant le double ou la moitié.
+
+Recommandation (precision@10 de genre) : embeddings CNN 36,1 %, features Spotify 27,3 %, hasard 10 %.
+k-NN sans le genre : 27,3 % avec les vraies features, 28,1 % avec les features prédites (8 features, sans liveness).
+
+### 5. Test d'écoute (10 chansons, une par genre, notes sur 10)
+
+Chaîne complète CNN → k-NN : 6,05 en moyenne ; k-NN seul avec les vraies features Spotify : 5,15
+(chaîne complète mieux notée sur 7 chansons ; test t apparié p = 0,05). Notes données avec le modèle
+du premier jeu ; la difficulté dépend surtout du genre (R&B et Reggae faibles dans les deux cas).
 
 ## Sources
 

@@ -112,7 +112,7 @@ def neighbours(Q, C, k=10, exclude=None):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="mel_do0.5_wd0.0001_aug", help="expérience CNN dont on prend les embeddings")
+    p.add_argument("--model", default="mel_do0.5_wd0.0001_aug_v4", help="expérience CNN dont on prend les embeddings")
     args = p.parse_args()
 
     df, emb_cols = load_data(args.model)

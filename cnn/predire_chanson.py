@@ -29,7 +29,7 @@ from deezer_dataset import load_audio, make_transform, split_segments
 from tempo_audio import estimate_tempo
 
 RESULTS_DIR = "Data/resultats"
-DEFAULT_MODEL = "mel_do0.5_wd0.0001_aug"        # modèle final retenu (meilleur en validation)
+DEFAULT_MODEL = "mel_do0.5_wd0.0001_aug_v4"     # modèle final : configuration finale, liste v4 nettoyée
 
 
 class AnalyseurChanson:
@@ -119,7 +119,7 @@ def main():
         from train_knn import recommendation
         titre = os.path.splitext(os.path.basename(args.fichier))[0]
         print()
-        recommendation("data/playlist_1_full_regrouped_v2.csv", titre, "", res["genre"],
+        recommendation("data/playlist_1_full_regrouped_v4.csv", titre, "", res["genre"],
                        res["features"], args.k)
 
 

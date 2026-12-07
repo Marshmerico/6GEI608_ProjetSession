@@ -15,7 +15,7 @@ les chansons les plus proches d'une ou plusieurs chansons aimées.
 | `scripts/train_knn.py` | Volet k-NN : sélection de caractéristiques (corrélation, ACP), classification, recommandation |
 | `data/` | Listes de chansons (jeu Kaggle *Spotify Tracks* regroupé en 10 familles de genres) |
 | `figure/` | Figures du volet k-NN |
-| `knn_model.pkl` | k-NN de recommandation ajusté sur `data/playlist_1_full_regrouped_v2.csv` |
+| `knn_model.pkl` | k-NN de recommandation ajusté (index) sur `data/playlist_1_full_regrouped_v4.csv` |
 
 ## Installation (Windows)
 
@@ -32,7 +32,8 @@ Si PowerShell refuse d'activer l'environnement : `Set-ExecutionPolicy -Scope Cur
 
 Les extraits audio (30 s, Deezer) ne sont **pas** dans le dépôt (droits d'auteur, taille). Deux façons de les obtenir :
 
-- les régénérer : `cd cnn` puis `python collecte_deezer.py` (~20 min, 1 812 extraits valides) ;
+- les régénérer : `cd cnn`, `python donnees_v4.py preparer`, puis
+  `python collecte_deezer.py --input Data/chansons_v4.csv --log Data/collecte_v4_log.csv` (~1 h, 3 677 extraits valides) ;
 - les recevoir de l'équipe (dossiers `cnn/Data/audio_deezer/` et `cnn/Data/cache_deezer/`).
 
 Les poids du modèle final, les embeddings et les features prédites sont dans `cnn/Data/resultats/` :
@@ -54,12 +55,9 @@ python predire_chanson.py "chemin/vers/chanson.mp3" --recommander
 
 Chaîne complète du volet CNN (depuis `cnn/`) :
 ```
-python deezer_dataset.py                 # séparation 80/10/10 par artiste
-python cnn_train_deezer.py --weight-decay 1e-4 --augment --dropout 0.5   # modèle final
-python export_embeddings.py --model mel_do0.5_wd0.0001_aug
-python tempo_audio.py
-python regression_features.py --model mel_do0.5_wd0.0001_aug
+python pipeline.py                       # tout, sans intervention (~4 h) ; détail dans cnn/README.md
 python evaluer_tests.py                  # chansons jamais vues (data/manual_testing_samples.csv)
+python tester_knn.py                     # k-NN sur les 10 chansons de démonstration
 ```
 
 Volet k-NN (depuis la racine) :
@@ -71,8 +69,9 @@ python scripts/train_knn.py
 
 | Évaluation | Genre exact | Top 3 |
 |---|---|---|
-| Test officiel (182 chansons, artistes jamais vus) | 54,4 % | — |
-| Chansons jamais vues de `manual_testing_samples` (86) | 48,8 % | 79,1 % |
+| Test (340 chansons, artistes jamais vus), modèle final | 53,2 % | — |
+| Même test, 3 graines / ensemble des 3 | 52,5 % ± 3,6 / 55,0 % | — |
+| Chansons jamais vues de `manual_testing_samples` (86) | 46,5 % | 76,7 % |
 | Hasard (10 genres) | 10 % | 30 % |
 
 Détail de toutes les expériences : `cnn/Data/resultats/resume.csv` et `cnn/README.md`.

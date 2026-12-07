@@ -9,8 +9,10 @@ Disposition :
   - en bas, la playlist recommandée : chanson, features, extrait de 30 s, lien Spotify.
 
 Catalogue de recommandation (barre latérale) :
-  - chansons collectées (par défaut) : 1 812 chansons, extraits locaux de cnn/Data/audio_deezer/ ;
-  - liste complète v2 : k-NN de scripts/train_knn.py (71 000 chansons, sans extrait).
+  - liste complète v4 (par défaut) : k-NN de scripts/train_knn.py sur 42 279 chansons distinctes,
+    extraits chargés depuis Deezer à la demande ;
+  - chansons collectées : 3 677 chansons de la liste v4 dont l'extrait est sur le disque
+    (cnn/Data/audio_deezer/), pour écouter sans réseau.
 
 Lancement, depuis la racine du dépôt :
     pip install streamlit
@@ -25,6 +27,7 @@ import urllib.parse
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -39,7 +42,7 @@ import collecte_deezer                            # noqa: E402  (extraits Deezer
 from train_knn import FEATURES, GENRE_WEIGHT, recommendation   # noqa: E402  (volet k-NN)
 
 predire_chanson.RESULTS_DIR = os.path.join(CNN_DIR, "Data", "resultats")
-CATALOGUE_V2 = "data/playlist_1_full_regrouped_v2.csv"
+CATALOGUE = "data/playlist_1_full_regrouped_v4.csv"   # knn_model.pkl doit être ajusté sur ce fichier
 MAX_K = 20                                        # le k-NN de Thomas est ajusté avec 20 voisins
 LOGO = os.path.join(ROOT, "logo.png")             # facultatif : déposer une image logo.png à la racine
 
@@ -78,9 +81,9 @@ def analyser_fichier(chemin):
 def catalogue_local():
     """Chansons collectées (statut ok) : vraies features Spotify + chemin de l'extrait.
     k-NN construit comme dans scripts/train_knn.py : features standardisées + genre one-hot pondéré, cosinus."""
-    log = pd.read_csv(os.path.join(CNN_DIR, "Data", "collecte_log.csv"))
+    log = pd.read_csv(os.path.join(CNN_DIR, "Data", "collecte_v4_log.csv"))
     log = log[log["statut"] == "ok"][["track_id", "fichier"]]
-    chansons = pd.read_csv(os.path.join(CNN_DIR, "Data", "chansons.csv"), index_col=0)
+    chansons = pd.read_csv(os.path.join(CNN_DIR, "Data", "chansons_v4.csv"), index_col=0)
     df = chansons.drop_duplicates("track_id").merge(log, on="track_id").reset_index(drop=True)
     df["chemin"] = [os.path.join(CNN_DIR, os.path.normpath(f.replace("\\", "/"))) for f in df["fichier"]]
     df = df[[os.path.exists(c) for c in df["chemin"]]].reset_index(drop=True)
@@ -91,6 +94,21 @@ def catalogue_local():
     X = np.hstack([scaler.transform(df[FEATURES]), GENRE_WEIGHT * encoder.transform(df[["track_genre"]])])
     nn = NearestNeighbors(n_neighbors=MAX_K + 10, metric="cosine").fit(X)
     return df, scaler, encoder, nn
+
+
+def chansons_test():
+    """Les 10 chansons de test (cnn/Data/tests_10.csv) dont l'extrait est téléchargé.
+    Pas de cache : la liste se met à jour dès qu'un extrait est ajouté."""
+    liste, log = (os.path.join(CNN_DIR, "Data", f) for f in ("tests_10.csv", "collecte_tests10_log.csv"))
+    if not (os.path.exists(liste) and os.path.exists(log)):
+        return pd.DataFrame()
+    log = pd.read_csv(log)
+    log = log[log["statut"] == "ok"][["track_id", "fichier"]]
+    df = pd.read_csv(liste).merge(log, on="track_id")
+    df["chemin"] = [os.path.join(CNN_DIR, os.path.normpath(f.replace("\\", "/"))) for f in df["fichier"]]
+    df = df[[os.path.exists(c) for c in df["chemin"]]].reset_index(drop=True)
+    df["etiquette"] = df["track_name"] + " - " + df["artists"].str.replace(";", ", ")
+    return df
 
 
 def recommander_local(genre, features, k, exclure):
@@ -104,9 +122,9 @@ def recommander_local(genre, features, k, exclure):
 
 
 @st.cache_data(show_spinner=False)
-def recommander_v2(genre, features, k):
-    """k-NN de Thomas sur la liste complète v2 (mis en cache : il relit 71 000 chansons)."""
-    res, _, _ = recommendation(CATALOGUE_V2, "profil", "", genre, dict(features), k)
+def recommander_complet(genre, features, k):
+    """k-NN de Thomas sur la liste complète (mis en cache : il relit tout le catalogue)."""
+    res, _, _ = recommendation(CATALOGUE, "profil", "", genre, dict(features), k)
     res["chemin"], res["track_id"] = None, None
     return res
 
@@ -155,6 +173,45 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+# Volume commun : curseur fixé en bas à droite de la fenêtre (il suit le défilement), appliqué
+# à tous les lecteurs audio de la page, y compris ceux qui apparaissent après coup.
+# Le script s'exécute dans un iframe invisible et agit sur la page de Streamlit (même origine).
+components.html(
+    """
+    <script>
+    const doc = window.parent.document;
+    if (!doc.getElementById("volume-commun")) {
+        const boite = doc.createElement("div");
+        boite.id = "volume-commun";
+        boite.innerHTML = '<span style="font-size:18px">🔊</span>' +
+            '<input type="range" min="0" max="100" step="1" style="width:140px;accent-color:#D83F87">' +
+            '<span style="min-width:36px;text-align:right"></span>';
+        Object.assign(boite.style, {
+            position: "fixed", right: "24px", bottom: "24px", zIndex: 999999,
+            display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px",
+            background: "#44318D", color: "#A4B3B6", borderRadius: "999px",
+            boxShadow: "0 4px 16px rgba(0,0,0,.35)", fontFamily: "'Plus Jakarta Sans', sans-serif",
+        });
+        doc.body.appendChild(boite);
+        const curseur = boite.querySelector("input"), texte = boite.querySelectorAll("span")[1];
+        let volume = 0.8;
+        try { volume = parseFloat(window.parent.localStorage.getItem("volume-commun") ?? "0.8"); } catch (e) {}
+        const appliquer = () => doc.querySelectorAll("audio").forEach(a => { a.volume = volume; });
+        const afficher = () => { curseur.value = Math.round(volume * 100); texte.textContent = curseur.value + " %"; };
+        curseur.addEventListener("input", () => {
+            volume = curseur.value / 100;
+            afficher(); appliquer();
+            try { window.parent.localStorage.setItem("volume-commun", volume); } catch (e) {}
+        });
+        afficher(); appliquer();
+        new MutationObserver(appliquer).observe(doc.body, { childList: true, subtree: true });
+        doc.addEventListener("play", e => { if (e.target.tagName === "AUDIO") e.target.volume = volume; }, true);
+    }
+    </script>
+    """,
+    height=0,
+)
 ss = st.session_state
 ss.setdefault("playlist", [])          # chansons d'entrée : {cle, nom, track_id, analyse, audio}
 ss.setdefault("upload_key", 0)
@@ -181,7 +238,7 @@ with col_logo:
 
 with st.sidebar:
     source = st.radio("Catalogue de recommandation",
-                      ["Chansons collectées (extraits locaux)", "Liste complète v2 (71 000 chansons)"])
+                      ["Liste complète v4 (42 279 chansons)", "Chansons collectées (extraits locaux)"])
 
 # --------------------------------------------------------------------------- playlist d'entrée + évaluation
 
@@ -202,7 +259,8 @@ with col_entree:
                 st.rerun()
 
         with st.popover("➕ Ajouter une chanson"):
-            onglet_mp3, onglet_recherche = st.tabs(["Fichier MP3", "Rechercher dans nos chansons"])
+            onglet_mp3, onglet_recherche, onglet_tests = st.tabs(
+                ["Fichier MP3", "Rechercher dans nos chansons", "Chansons de test"])
             with onglet_mp3:
                 fichier = st.file_uploader("Fichier audio", type=["mp3", "wav", "flac", "ogg"],
                                            key=f"upload_{ss.upload_key}", label_visibility="collapsed")
@@ -227,6 +285,30 @@ with col_entree:
                     ajouter({"cle": f"cat:{ligne['track_id']}", "nom": choix, "track_id": ligne["track_id"],
                              "analyse": analyse, "audio": ligne["chemin"]})
                     st.rerun()
+            with onglet_tests:
+                tests = chansons_test()
+                isole = st.toggle("k-NN isolé : vraies features Spotify et vrai genre (sans le CNN)",
+                                  key="knn_isole")
+                if tests.empty:
+                    st.caption("Aucun extrait de test : voir cnn/Data/tests_10.csv et collecte_deezer.py.")
+                for j, t in tests.iterrows():
+                    c_nom, c_btn = st.columns([5, 1], vertical_alignment="center")
+                    artistes = t["artists"].replace(";", ", ")
+                    c_nom.markdown(f"**{t['track_name']}**  \n{artistes} · *{t['track_genre']}*")
+                    if c_btn.button("➕", key=f"test_{t['track_id']}"):
+                        if isole:                   # entrée parfaite : on court-circuite le CNN
+                            g = t["track_genre"]
+                            analyse = {"genre": g, "top3": [(g, 1.0)],
+                                       "probs": {x: float(x == g) for x in analyseur().genres},
+                                       "features": {f: float(t[f]) for f in FEATURES}}
+                        else:
+                            with st.spinner(f"Analyse de {t['etiquette']}..."):
+                                analyse = analyser_fichier(t["chemin"])
+                        suffixe = " (vraies features)" if isole else ""
+                        ajouter({"cle": f"test{'v' if isole else ''}:{t['track_id']}",
+                                 "nom": t["etiquette"] + suffixe, "track_id": t["track_id"],
+                                 "analyse": analyse, "audio": t["chemin"]})
+                        st.rerun()
 
     col_btn, col_nb = st.columns([3, 1], vertical_alignment="bottom")
     recommander = col_btn.button("Recommander", type="primary", width="stretch", disabled=not ss.playlist)
@@ -257,7 +339,7 @@ if recommander and ss.playlist:
         if source.startswith("Chansons collectées"):
             res = recommander_local(genre, features, int(nb), {c["track_id"] for c in ss.playlist})
         else:
-            res = recommander_v2(genre, tuple(sorted(features.items())), int(nb))
+            res = recommander_complet(genre, tuple(sorted(features.items())), int(nb))
     ss.recommandations = {"res": res, "genre": genre, "proba": float(probs.max()), "n": len(ss.playlist)}
 
 st.divider()
@@ -288,7 +370,7 @@ else:
             else:
                 c_audio.caption("Extrait introuvable sur Deezer")
         elif c_audio.button("▶ Charger l'extrait", key=f"extrait_{rang}_{row.track_name}"):
-            # pas d'extrait local (liste v2) : une seule recherche Deezer, seulement si on clique
+            # pas d'extrait local (liste complète) : une seule recherche Deezer, seulement si on clique
             with c_audio:
                 with st.spinner("Recherche sur Deezer..."):
                     ss.extraits[cle_extrait] = extrait_deezer(row.track_name, row.artists)

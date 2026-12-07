@@ -1,7 +1,7 @@
 """
 Export des embeddings du CNN : un vecteur de 128 valeurs par chanson, pour la recommandation (k-NN).
 
-    python export_embeddings.py                      # modèle final (mel_do0.5_wd0.0001_aug)
+    python export_embeddings.py                      # modèle final (mel_do0.5_wd0.0001_aug_v4)
     python export_embeddings.py --model mel_do0.3    # autre expérience
 
 Sortie : Data/resultats/embeddings_<modèle>.csv
@@ -74,7 +74,7 @@ def precision_at_k(X, labels, query_idx, k=10):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="mel_do0.5_wd0.0001_aug", help="nom de l'expérience dans Data/resultats")
+    p.add_argument("--model", default="mel_do0.5_wd0.0001_aug_v4", help="nom de l'expérience dans Data/resultats")
     p.add_argument("--example", default="Blinding Lights", help="titre pour afficher des voisins")
     p.add_argument("--split-file", default=None,
                    help="séparation (par défaut : celle utilisée pour entraîner le modèle)")

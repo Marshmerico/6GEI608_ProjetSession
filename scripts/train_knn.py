@@ -105,8 +105,9 @@ def confusion_matrix(input_path, ncomponents):
     plt.savefig("figure/confusion_genre")
     plt.show()
 
-def train():
-    df = pd.read_csv(input_path)
+def train(path=None):
+    """Ajuste (indexe) le k-NN sur le catalogue `path` et l'enregistre dans knn_model.pkl."""
+    df = pd.read_csv(path or input_path)
     df = df.drop_duplicates(["track_name", "artists"]).reset_index(drop=True)
 
     scaler = StandardScaler()
@@ -189,7 +190,7 @@ if __name__ == "__main__":
         "valence": 0.649, "tempo": 164.959,
     }
 
-    input_path = "data/playlist_1_full_regrouped_v2.csv"
+    input_path = "data/playlist_1_full_regrouped_v4.csv"
 
     ncomponents, pca = feature_selection(input_path)
 

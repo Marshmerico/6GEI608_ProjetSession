@@ -3470,3 +3470,451 @@ Epoch  1 | perte 2.035 | validation : segments 33.7%, chansons 34.4%  <- meilleu
 Epoch  2 | perte 1.825 | validation : segments 32.9%, chansons 34.1%
 Epoch  3 | perte 1.721 | validation : segments 35.5%, chansons 38.0%  <- meilleur, sauvegardé
 Epoch  4 | perte 1.655 | validation : segments 38.0%, chansons 43.3%  <- meilleur, sauvegardé
+Epoch  5 | perte 1.599 | validation : segments 38.1%, chansons 41.6%
+Epoch  6 | perte 1.552 | validation : segments 37.9%, chansons 40.0%
+Epoch  7 | perte 1.514 | validation : segments 39.4%, chansons 44.3%  <- meilleur, sauvegardé
+Epoch  8 | perte 1.470 | validation : segments 39.6%, chansons 43.9%
+Epoch  9 | perte 1.429 | validation : segments 41.7%, chansons 47.5%  <- meilleur, sauvegardé
+Epoch 10 | perte 1.398 | validation : segments 40.9%, chansons 44.6%
+Epoch 11 | perte 1.364 | validation : segments 42.1%, chansons 47.5%
+Epoch 12 | perte 1.329 | validation : segments 42.2%, chansons 48.9%  <- meilleur, sauvegardé
+Epoch 13 | perte 1.296 | validation : segments 42.0%, chansons 44.3%
+Epoch 14 | perte 1.269 | validation : segments 41.2%, chansons 46.9%
+Epoch 15 | perte 1.237 | validation : segments 42.8%, chansons 49.8%  <- meilleur, sauvegardé
+Epoch 16 | perte 1.212 | validation : segments 42.0%, chansons 47.9%
+Epoch 17 | perte 1.180 | validation : segments 41.1%, chansons 45.6%
+Epoch 18 | perte 1.155 | validation : segments 41.5%, chansons 48.2%
+Epoch 19 | perte 1.133 | validation : segments 41.9%, chansons 49.8%
+Epoch 20 | perte 1.104 | validation : segments 39.5%, chansons 42.3%
+Epoch 21 | perte 1.090 | validation : segments 39.6%, chansons 45.9%
+Epoch 22 | perte 1.060 | validation : segments 42.7%, chansons 48.9%
+Epoch 23 | perte 1.046 | validation : segments 41.6%, chansons 47.9%
+Arrêt anticipé : aucune amélioration depuis l'époque 15
+
+TEST (meilleure époque 15) | segments 43.4%, chansons 53.2%
+Précision par genre (chansons) :
+  Classical & Instrumental    30/ 33  (91%)
+  Country & Folk              19/ 31  (61%)
+  Electronic & Dance          18/ 34  (53%)
+  Hip-Hop & Rap               16/ 34  (47%)
+  Jazz & Blues                22/ 35  (63%)
+  Latin                       19/ 37  (51%)
+  Pop                          6/ 39  (15%)
+  R&B, Soul & Funk            10/ 28  (36%)
+  Reggae & World              21/ 37  (57%)
+  Rock & Metal                20/ 32  (62%)
+
+Résultats : Data/resultats/ (poids, json, confusion_mel_do0.5_wd0.0001_aug_v4.png)
+----- entrainement_v4 : ok en 105.7 min
+
+----- tempo_v4 : -u tempo_audio.py Data/split_deezer_v4.csv  (11:18)
+3677 chansons, 3493 déjà calculées, 816 à faire
+  100/816
+  200/816
+  300/816
+  400/816
+  500/816
+  600/816
+  700/816
+  800/816
+  816/816
+-> Data/resultats/tempo_audio.csv
+----- tempo_v4 : ok en 5.6 min
+
+----- embeddings_v4 : -u export_embeddings.py --model mel_do0.5_wd0.0001_aug_v4  (11:24)
+train: 3032 chansons, 30236 segments (cache)
+val: 305 chansons, 3046 segments (cache)
+test: 340 chansons, 3400 segments (cache)
+
+3677 chansons x 128 valeurs -> Data/resultats\embeddings_mel_do0.5_wd0.0001_aug_v4.csv
+
+precision@10 (genre), 340 chansons de test interrogées :
+  embeddings CNN    : 36.1%
+  features Spotify  : 27.3%
+  hasard (≈ 1/10) : 10.0%
+
+10 plus proches voisins de : Blinding Lights - The Weeknd (Pop)
+   1. 0.744  Don't Let Me Down                        The Chainsmokers       Electronic & Dance
+   2. 0.712  These Days (feat. Jess Glynne, Macklemor Rudimental             Electronic & Dance
+   3. 0.711  Return of the Mack                       Mark Morrison          R&B, Soul & Funk
+   4. 0.709  Fetish (feat. Gucci Mane)                Selena Gomez           Electronic & Dance
+   5. 0.702  Fight Song                               Rachel Platten         Rock & Metal
+   6. 0.675  Hypnotic                                 Zella Day              Pop
+   7. 0.673  Fancy Like                               Walker Hayes           Country & Folk
+   8. 0.670  Wake Me Up                               Avicii                 Electronic & Dance
+   9. 0.661  Everybody Talks                          Neon Trees             Rock & Metal
+  10. 0.661  Serial Heartbreaker                      FLETCHER               Electronic & Dance
+----- embeddings_v4 : ok en 1.1 min
+
+----- features_v4 : -u regression_features.py --model mel_do0.5_wd0.0001_aug_v4  (11:25)
+Recherche d'hyperparamètres (R² moyen sur la validation) :
+  couches (64,)      alpha 0.001  R² = 0.543
+  couches (64,)      alpha 0.01   R² = 0.543
+  couches (64,)      alpha 0.1    R² = 0.544
+  couches (128,)     alpha 0.001  R² = 0.549
+  couches (128,)     alpha 0.01   R² = 0.549
+  couches (128,)     alpha 0.1    R² = 0.550
+  couches (128, 64)  alpha 0.001  R² = 0.547
+  couches (128, 64)  alpha 0.01   R² = 0.547
+  couches (128, 64)  alpha 0.1    R² = 0.548
+Retenu : couches (128,), alpha 0.1 (R² validation 0.550) | régression linéaire Ridge : 0.546
+
+TEST (340 chansons) - R² par feature (1 = parfait, 0 = pas mieux que la moyenne)
+  feature               PMC  Ridge   erreur moyenne (PMC)
+  danceability         0.64   0.65   0.079
+  energy               0.81   0.81   0.082
+  loudness             0.83   0.81   1.955
+  speechiness          0.46   0.45   0.038
+  acousticness         0.74   0.74   0.125
+  instrumentalness     0.71   0.64   0.104
+  liveness            -0.11   0.03   0.094
+  valence              0.56   0.62   0.135
+  tempo                0.05   0.14   20.936
+  moyenne              0.52   0.55
+
+Tempo prédit par le PMC : 18% à ±4 %, 18% en acceptant double/moitié
+Tempo mesuré sur le signal : R² 0.33, 66% à ±4 %, 81% en acceptant double/moitié (0 chansons sans tempo)
+
+Recommandation (k-NN sans le genre, chansons de test ; tempo : signal (librosa)) :
+  features                  p@10 vraies  p@10 prédites  voisins communs
+  les 9                           26.9%          27.4%             8.5%
+  8, sans liveness                27.3%          28.1%            11.0%
+
+-> Data/resultats/features_predites_mel_do0.5_wd0.0001_aug_v4.csv (+ .json, .pkl)
+----- features_v4 : ok en 1.3 min
+
+----- tests_manuels_v4 : -u evaluer_tests.py --model mel_do0.5_wd0.0001_aug_v4  (11:26)
+[1/86]     Marshmello             American Psycho (with Mae Mull vrai : Electronic & Dance prédit : Country & Folk
+[2/86] OK  XXXTENTACION           SAD!                           vrai : Hip-Hop & Rap      prédit : Hip-Hop & Rap
+[3/86] OK  Motionless In White    Meltdown                       vrai : Rock & Metal       prédit : Rock & Metal
+[4/86]     Michael Maxwell        Ancient Harbor                 vrai : Classical & Instru prédit : Jazz & Blues
+[5/86] OK  Constance Demby        Gateway                        vrai : Classical & Instru prédit : Classical & Instrumental
+[6/86] OK  Michael Hoppé          The Reckoning                  vrai : Classical & Instru prédit : Classical & Instrumental
+[7/86] OK  Dan Gibson's Solitudes Dragonfly                      vrai : Classical & Instru prédit : Classical & Instrumental
+[8/86] OK  Jim Brickman           Little Star                    vrai : Classical & Instru prédit : Classical & Instrumental
+[9/86]     Novo Amor              Carry You                      vrai : Country & Folk     prédit : Latin
+[10/86]     Old Crow Medicine Show Levi                           vrai : Country & Folk     prédit : Latin
+[11/86] OK  Nickel Creek           Speak                          vrai : Country & Folk     prédit : Country & Folk
+[12/86] OK  Tim McGraw             Diamond Rings And Old Barstool vrai : Country & Folk     prédit : Country & Folk
+[13/86] OK  Bailey Zimmerman       Rock and a Hard Place          vrai : Country & Folk     prédit : Country & Folk
+[14/86]     Blake Shelton          No Body                        vrai : Country & Folk     prédit : Rock & Metal
+[15/86]     Toby Keith             A Little Less Talk And A Lot M vrai : Country & Folk     prédit : R&B, Soul & Funk
+[16/86]     Little Big Town        Go Tell It On The Mountain     vrai : Country & Folk     prédit : Rock & Metal
+[17/86]     Clay Walker            Frosty the Snowman             vrai : Country & Folk     prédit : Jazz & Blues
+[18/86]     Michael Ray            Holy Water                     vrai : Country & Folk     prédit : Latin
+[19/86] OK  Morgan Page            Fade Away                      vrai : Electronic & Dance prédit : Electronic & Dance
+[20/86]     Alex Adair             Real for Me                    vrai : Electronic & Dance prédit : R&B, Soul & Funk
+[21/86] OK  Dimitri Vegas & Like M Unity                          vrai : Electronic & Dance prédit : Electronic & Dance
+[22/86] OK  N3WPORT                Runaway                        vrai : Electronic & Dance prédit : Electronic & Dance
+[23/86]     DJ LILMAN              Hit It to the Beat             vrai : Electronic & Dance prédit : Hip-Hop & Rap
+[24/86]     Everything But The Gir Each and Every One             vrai : Electronic & Dance prédit : Country & Folk
+[25/86]     Hybrid                 Know Your Enemy - Original     vrai : Electronic & Dance prédit : Hip-Hop & Rap
+[26/86]     Underground Resistance Tazumal                        vrai : Electronic & Dance prédit : Hip-Hop & Rap
+[27/86] OK  David Guetta           Crazy What Love Can Do         vrai : Electronic & Dance prédit : Electronic & Dance
+[28/86]     The Landers            Gustakhiyan                    vrai : Hip-Hop & Rap      prédit : Reggae & World
+[29/86]     Imran Khan             Pata Chalgea                   vrai : Hip-Hop & Rap      prédit : Latin
+[30/86]     Anirudh Ravichander    Private Party                  vrai : Hip-Hop & Rap      prédit : Latin
+[31/86] OK  Sidhu Moose Wala       Devil                          vrai : Hip-Hop & Rap      prédit : Hip-Hop & Rap
+[32/86]     Burna Boy              Last Last                      vrai : Hip-Hop & Rap      prédit : Reggae & World
+[33/86]     Burna Boy              Rock Your Body                 vrai : Hip-Hop & Rap      prédit : Reggae & World
+[34/86]     Burna Boy              Last Last                      vrai : Hip-Hop & Rap      prédit : Reggae & World
+[35/86]     Wiz Khalifa            Bad Ass Bitches                vrai : Hip-Hop & Rap      prédit : Latin
+[36/86]     Gunna                  Pushin P                       vrai : Hip-Hop & Rap      prédit : Reggae & World
+[37/86] OK  Dean Martin            Rudolph The Red-Nosed Reindeer vrai : Jazz & Blues       prédit : Jazz & Blues
+[38/86]     Nat King Cole          O Tannenbaum - Remastered 1999 vrai : Jazz & Blues       prédit : Country & Folk
+[39/86]     Nat King Cole          The Christmas Song (Chestnuts  vrai : Jazz & Blues       prédit : Country & Folk
+[40/86] OK  Nat King Cole          Joy To The World - Remastered  vrai : Jazz & Blues       prédit : Jazz & Blues
+[41/86] OK  Dean Martin            Rudolph The Red-Nosed Reindeer vrai : Jazz & Blues       prédit : Jazz & Blues
+[42/86] OK  Dean Martin            Rudolph The Red-Nosed Reindeer vrai : Jazz & Blues       prédit : Jazz & Blues
+[43/86] OK  Dean Martin            Baby, It's Cold Outside        vrai : Jazz & Blues       prédit : Jazz & Blues
+[44/86] OK  Dean Martin            Rudolph, The Red-Nosed Reindee vrai : Jazz & Blues       prédit : Jazz & Blues
+[45/86]     Living Room            Ganja Tribe - Original Mix     vrai : Jazz & Blues       prédit : Reggae & World
+[46/86] OK  Peggy Lee              This Is A Very Special Day - S vrai : Jazz & Blues       prédit : Jazz & Blues
+[47/86]     Henrique & Juliano     Colega De Caso - Ao Vivo       vrai : Latin              prédit : Country & Folk
+[48/86] OK  Os Barões Da Pisadinha Escondido Dos Seus Pais        vrai : Latin              prédit : Latin
+[49/86]     Chico Buarque          Paratodos                      vrai : Latin              prédit : Country & Folk
+[50/86] OK  Catuaba Com Amendoim   Saga de um Vaqueiro            vrai : Latin              prédit : Latin
+[51/86] OK  Los Master's           A Margarita                    vrai : Latin              prédit : Latin
+[52/86] OK  Jerry Rivera           Separemos Nuestras Vidas       vrai : Latin              prédit : Latin
+[53/86]     Adriana Varela         Muñeca Brava                   vrai : Latin              prédit : Country & Folk
+[54/86] OK  Miguel Montero         Paciencia Sera Otra Vez        vrai : Latin              prédit : Latin
+[55/86] OK  Sofía Reyes            1, 2, 3                        vrai : Latin              prédit : Latin
+[56/86]     Tanzeel Khan           Befikar                        vrai : Pop                prédit : Electronic & Dance
+[57/86]     OHMYMEITING            住在天狼星的那個人                      vrai : Pop                prédit : Electronic & Dance
+[58/86]     Novo Amor              Sleepless                      vrai : Pop                prédit : Country & Folk
+[59/86]     S.H.E                  你曾是少年                          vrai : Pop                prédit : Country & Folk
+[60/86]     BABYMETAL              YAVA!                          vrai : Pop                prédit : Rock & Metal
+[61/86]     BiSH                   STORY OF DUTY                  vrai : Pop                prédit : Rock & Metal
+[62/86]     尤雅                     吃虧的愛情                          vrai : Pop                prédit : Jazz & Blues
+[63/86] OK  Flight Facilities      Crave You                      vrai : R&B, Soul & Funk   prédit : R&B, Soul & Funk
+[64/86]     GASHI                  Sleeping On My Left            vrai : R&B, Soul & Funk   prédit : Reggae & World
+[65/86]     Kruszwil               Zostań moją kotką - Zostań Moj vrai : R&B, Soul & Funk   prédit : Latin
+[66/86] OK  Baciary                Pożegnanie                     vrai : R&B, Soul & Funk   prédit : R&B, Soul & Funk
+[67/86] OK  Four Tops              Little Drummer Boy             vrai : R&B, Soul & Funk   prédit : R&B, Soul & Funk
+[68/86]     Kelly Rowland          Wonderful Christmas Time       vrai : R&B, Soul & Funk   prédit : Electronic & Dance
+[69/86] OK  Wizkid                 Ojuelegba                      vrai : Reggae & World     prédit : Reggae & World
+[70/86] OK  Wande Coal             Come My Way                    vrai : Reggae & World     prédit : Reggae & World
+[71/86] OK  Laa Lee                Bong Bing                      vrai : Reggae & World     prédit : Reggae & World
+[72/86] OK  Gyptian                Wine Slow                      vrai : Reggae & World     prédit : Reggae & World
+[73/86]     Squash                 Destiny                        vrai : Reggae & World     prédit : Latin
+[74/86]     Takeova                Introvert                      vrai : Reggae & World     prédit : Latin
+[75/86] OK  Intence                Light Up                       vrai : Reggae & World     prédit : Reggae & World
+[76/86] OK  Beenie Man             Who You Wanna Dis              vrai : Reggae & World     prédit : Reggae & World
+[77/86]     Vanessa Bling          Better Now                     vrai : Reggae & World     prédit : R&B, Soul & Funk
+[78/86]     Österreich             無能                             vrai : Rock & Metal       prédit : Latin
+[79/86]     Pink Floyd             Another Brick in the Wall, (Pt vrai : Rock & Metal       prédit : Latin
+[80/86] OK  Matanza                Pior Cenário Possível          vrai : Rock & Metal       prédit : Rock & Metal
+[81/86] OK  Stam1na                Kadonneet kolme sanaa          vrai : Rock & Metal       prédit : Rock & Metal
+[82/86]     Reznik                 Ta Holka V Mym Sklepě          vrai : Rock & Metal       prédit : Reggae & World
+[83/86]     Enrique Guzman         Cien kilos de barro (Remastere vrai : Rock & Metal       prédit : Jazz & Blues
+[84/86]     Dion                   Come Go With Me                vrai : Rock & Metal       prédit : Jazz & Blues
+[85/86] OK  The Soundtrack Of Our  Grand Canaria                  vrai : Rock & Metal       prédit : Rock & Metal
+[86/86] OK  OConnor                Una Pena en Godoy Cruz         vrai : Rock & Metal       prédit : Rock & Metal
+
+86 chansons jamais vues (extraits trouvés sur Deezer)
+  genre exact      : 46.5%  (40/86)
+  dans le top 3    : 76.7%
+  hasard           : 10.0%
+
+Par genre :
+  Classical & Instrumental    4/ 5
+  Country & Folk              3/10
+  Electronic & Dance          4/10
+  Hip-Hop & Rap               2/10
+  Jazz & Blues                7/10
+  Latin                       6/ 9
+  Pop                         0/ 7
+  R&B, Soul & Funk            3/ 6
+  Reggae & World              6/ 9
+  Rock & Metal                5/10
+
+Features prédites (R² sur ces chansons) :
+  danceability         0.62
+  energy               0.80
+  loudness             0.71
+  speechiness          0.56
+  acousticness         0.66
+  instrumentalness     0.32
+  liveness             0.06
+  valence              0.46
+  tempo                0.21
+
+-> Data/resultats\tests_manuels_mel_do0.5_wd0.0001_aug_v4.csv
+-> Data/resultats\tests_manuels_mel_do0.5_wd0.0001_aug_v4.png
+----- tests_manuels_v4 : ok en 1.0 min
+
+----- v4_graine_1 : -u cnn_train_deezer.py --weight-decay 1e-4 --augment --dropout 0.5 --seed 1 --split-file Data/split_deezer_v4.csv --suffixe v4  (11:27)
+Using cpu device | expérience : mel_do0.5_wd0.0001_aug_s1_v4
+train: 3032 chansons, 30236 segments (cache)
+val: 305 chansons, 3046 segments (cache)
+test: 340 chansons, 3400 segments (cache)
+Entrée (1, 96, 130), 159,082 paramètres
+Epoch  1 | perte 2.056 | validation : segments 30.6%, chansons 34.1%  <- meilleur, sauvegardé
+Epoch  2 | perte 1.824 | validation : segments 37.1%, chansons 40.3%  <- meilleur, sauvegardé
+Epoch  3 | perte 1.710 | validation : segments 36.5%, chansons 42.0%  <- meilleur, sauvegardé
+Epoch  4 | perte 1.641 | validation : segments 38.0%, chansons 42.3%  <- meilleur, sauvegardé
+Epoch  5 | perte 1.578 | validation : segments 40.3%, chansons 45.9%  <- meilleur, sauvegardé
+Epoch  6 | perte 1.535 | validation : segments 37.9%, chansons 39.3%
+Epoch  7 | perte 1.490 | validation : segments 40.4%, chansons 45.9%
+Epoch  8 | perte 1.448 | validation : segments 39.0%, chansons 42.6%
+Epoch  9 | perte 1.412 | validation : segments 41.7%, chansons 45.9%
+Epoch 10 | perte 1.379 | validation : segments 42.3%, chansons 47.5%  <- meilleur, sauvegardé
+Epoch 11 | perte 1.347 | validation : segments 41.5%, chansons 46.6%
+Epoch 12 | perte 1.315 | validation : segments 42.8%, chansons 48.5%  <- meilleur, sauvegardé
+Epoch 13 | perte 1.278 | validation : segments 40.1%, chansons 47.9%
+Epoch 14 | perte 1.253 | validation : segments 39.6%, chansons 44.3%
+Epoch 15 | perte 1.223 | validation : segments 43.0%, chansons 49.2%  <- meilleur, sauvegardé
+Epoch 16 | perte 1.202 | validation : segments 40.6%, chansons 45.2%
+Epoch 17 | perte 1.169 | validation : segments 43.0%, chansons 48.9%
+Epoch 18 | perte 1.153 | validation : segments 41.5%, chansons 47.5%
+Epoch 19 | perte 1.123 | validation : segments 42.3%, chansons 50.8%  <- meilleur, sauvegardé
+Epoch 20 | perte 1.109 | validation : segments 43.0%, chansons 48.2%
+Epoch 21 | perte 1.085 | validation : segments 43.6%, chansons 48.2%
+Epoch 22 | perte 1.067 | validation : segments 42.3%, chansons 49.2%
+Epoch 23 | perte 1.042 | validation : segments 41.8%, chansons 46.2%
+Epoch 24 | perte 1.024 | validation : segments 40.1%, chansons 45.2%
+Epoch 25 | perte 1.007 | validation : segments 42.0%, chansons 47.2%
+Epoch 26 | perte 0.994 | validation : segments 40.8%, chansons 48.2%
+Epoch 27 | perte 0.981 | validation : segments 41.2%, chansons 46.6%
+Arrêt anticipé : aucune amélioration depuis l'époque 19
+
+TEST (meilleure époque 19) | segments 41.6%, chansons 48.5%
+Précision par genre (chansons) :
+  Classical & Instrumental    29/ 33  (88%)
+  Country & Folk              23/ 31  (74%)
+  Electronic & Dance          22/ 34  (65%)
+  Hip-Hop & Rap               17/ 34  (50%)
+  Jazz & Blues                21/ 35  (60%)
+  Latin                        8/ 37  (22%)
+  Pop                          6/ 39  (15%)
+  R&B, Soul & Funk             6/ 28  (21%)
+  Reggae & World              11/ 37  (30%)
+  Rock & Metal                22/ 32  (69%)
+
+Résultats : Data/resultats/ (poids, json, confusion_mel_do0.5_wd0.0001_aug_s1_v4.png)
+----- v4_graine_1 : ok en 38.6 min
+
+----- v4_graine_2 : -u cnn_train_deezer.py --weight-decay 1e-4 --augment --dropout 0.5 --seed 2 --split-file Data/split_deezer_v4.csv --suffixe v4  (12:06)
+Using cpu device | expérience : mel_do0.5_wd0.0001_aug_s2_v4
+train: 3032 chansons, 30236 segments (cache)
+val: 305 chansons, 3046 segments (cache)
+test: 340 chansons, 3400 segments (cache)
+Entrée (1, 96, 130), 159,082 paramètres
+Epoch  1 | perte 2.027 | validation : segments 30.8%, chansons 32.5%  <- meilleur, sauvegardé
+Epoch  2 | perte 1.809 | validation : segments 35.4%, chansons 40.3%  <- meilleur, sauvegardé
+Epoch  3 | perte 1.703 | validation : segments 37.0%, chansons 42.3%  <- meilleur, sauvegardé
+Epoch  4 | perte 1.629 | validation : segments 35.4%, chansons 35.7%
+Epoch  5 | perte 1.562 | validation : segments 40.3%, chansons 43.9%  <- meilleur, sauvegardé
+Epoch  6 | perte 1.515 | validation : segments 40.6%, chansons 44.3%  <- meilleur, sauvegardé
+Epoch  7 | perte 1.464 | validation : segments 38.9%, chansons 41.3%
+Epoch  8 | perte 1.436 | validation : segments 38.0%, chansons 42.6%
+Epoch  9 | perte 1.394 | validation : segments 40.6%, chansons 45.6%  <- meilleur, sauvegardé
+Epoch 10 | perte 1.358 | validation : segments 39.3%, chansons 45.9%  <- meilleur, sauvegardé
+Epoch 11 | perte 1.329 | validation : segments 42.5%, chansons 47.2%  <- meilleur, sauvegardé
+Epoch 12 | perte 1.291 | validation : segments 41.5%, chansons 46.9%
+Epoch 13 | perte 1.260 | validation : segments 40.7%, chansons 46.2%
+Epoch 14 | perte 1.236 | validation : segments 41.1%, chansons 46.2%
+Epoch 15 | perte 1.202 | validation : segments 42.2%, chansons 48.9%  <- meilleur, sauvegardé
+Epoch 16 | perte 1.182 | validation : segments 40.2%, chansons 45.9%
+Epoch 17 | perte 1.156 | validation : segments 42.0%, chansons 49.5%  <- meilleur, sauvegardé
+Epoch 18 | perte 1.128 | validation : segments 42.4%, chansons 46.2%
+Epoch 19 | perte 1.102 | validation : segments 41.6%, chansons 46.9%
+Epoch 20 | perte 1.074 | validation : segments 42.2%, chansons 49.5%
+Epoch 21 | perte 1.053 | validation : segments 41.6%, chansons 48.9%
+Epoch 22 | perte 1.036 | validation : segments 40.5%, chansons 47.2%
+Epoch 23 | perte 1.020 | validation : segments 42.5%, chansons 51.1%  <- meilleur, sauvegardé
+Epoch 24 | perte 0.999 | validation : segments 43.5%, chansons 49.5%
+Epoch 25 | perte 0.984 | validation : segments 42.8%, chansons 48.9%
+Epoch 26 | perte 0.959 | validation : segments 42.4%, chansons 47.2%
+Epoch 27 | perte 0.947 | validation : segments 42.9%, chansons 52.5%  <- meilleur, sauvegardé
+Epoch 28 | perte 0.929 | validation : segments 42.9%, chansons 50.5%
+Epoch 29 | perte 0.913 | validation : segments 42.8%, chansons 48.5%
+Epoch 30 | perte 0.905 | validation : segments 43.7%, chansons 49.2%
+Epoch 31 | perte 0.892 | validation : segments 40.8%, chansons 48.5%
+Epoch 32 | perte 0.883 | validation : segments 42.5%, chansons 50.2%
+Epoch 33 | perte 0.868 | validation : segments 42.4%, chansons 49.8%
+Epoch 34 | perte 0.858 | validation : segments 42.9%, chansons 49.8%
+Epoch 35 | perte 0.847 | validation : segments 40.9%, chansons 47.9%
+Arrêt anticipé : aucune amélioration depuis l'époque 27
+
+TEST (meilleure époque 27) | segments 46.0%, chansons 55.6%
+Précision par genre (chansons) :
+  Classical & Instrumental    30/ 33  (91%)
+  Country & Folk              25/ 31  (81%)
+  Electronic & Dance          22/ 34  (65%)
+  Hip-Hop & Rap               22/ 34  (65%)
+  Jazz & Blues                22/ 35  (63%)
+  Latin                        6/ 37  (16%)
+  Pop                          8/ 39  (21%)
+  R&B, Soul & Funk             9/ 28  (32%)
+  Reggae & World              20/ 37  (54%)
+  Rock & Metal                25/ 32  (78%)
+
+Résultats : Data/resultats/ (poids, json, confusion_mel_do0.5_wd0.0001_aug_s2_v4.png)
+----- v4_graine_2 : ok en 45.8 min
+
+----- ensemble_v4 : -u ensemble.py --split-file Data/split_deezer_v4.csv --nom v4_3graines mel_do0.5_wd0.0001_aug_v4 mel_do0.5_wd0.0001_aug_s1_v4 mel_do0.5_wd0.0001_aug_s2_v4  (12:52)
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_v4                segments 43.4%  chansons 53.2%
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_s1_v4             segments 41.6%  chansons 48.5%
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_s2_v4             segments 46.0%  chansons 55.6%
+
+3 modèles - par chanson : moyenne 52.5% ± 3.6% (écart-type) ; par segment : 43.7% ± 2.2%
+ENSEMBLE (moyenne des probabilités) : segments 46.4%, chansons 55.0%
+-> Data/resultats\ensemble_v4_3graines.json
+----- ensemble_v4 : ok en 0.8 min
+
+----- anciens_sur_test_v4 : -u ensemble.py --split-file Data/split_deezer_v4.csv --nom anciens_sur_test_v4 mel_do0.5_wd0.0001_aug mel_do0.5_wd0.0001_aug_s1 mel_do0.5_wd0.0001_aug_s2 mel_do0.5_wd0.0001_aug_plus mel_do0.5_wd0.0001_aug_s1_plus  (12:53)
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug                   segments 39.0%  chansons 43.5%
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_s1                segments 38.6%  chansons 41.2%
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_s2                segments 38.5%  chansons 42.1%
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_plus              segments 43.0%  chansons 50.3%
+test: 340 chansons, 3400 segments (cache)
+mel_do0.5_wd0.0001_aug_s1_plus           segments 43.3%  chansons 50.3%
+
+5 modèles - par chanson : moyenne 45.5% ± 4.5% (écart-type) ; par segment : 40.5% ± 2.5%
+ENSEMBLE (moyenne des probabilités) : segments 44.0%, chansons 49.4%
+-> Data/resultats\ensemble_anciens_sur_test_v4.json
+----- anciens_sur_test_v4 : ok en 0.3 min
+
+----- resume : -u resume_resultats.py  (12:53)
+                    experience caracteristiques  batchnorm  dropout  weight_decay  augmentation  meilleure_epoque  epoques_faites  test_segments_%  test_chansons_%
+mel_do0.5_wd0.0001_aug_s1_plus              mel       True      0.5        0.0001          True                16              24             47.4             58.2
+  mel_do0.5_wd0.0001_aug_s2_v4              mel       True      0.5        0.0001          True                27              35             46.0             55.6
+        mel_do0.5_wd0.0001_aug              mel       True      0.5        0.0001          True                21              29             47.0             54.4
+     mel_do0.5_wd0.0001_aug_s1              mel       True      0.5        0.0001          True                14              22             47.3             53.3
+     mel_do0.5_wd0.0001_aug_v4              mel       True      0.5        0.0001          True                15              23             43.4             53.2
+   mel_do0.5_wd0.0001_aug_plus              mel       True      0.5        0.0001          True                16              24             47.0             52.7
+                     mel_do0.3              mel       True      0.3        0.0000         False                19              27             40.3             52.7
+     mel_do0.5_wd0.0001_aug_s2              mel       True      0.5        0.0001          True                 8              16             45.7             51.6
+                    mfcc_do0.3             mfcc       True      0.3        0.0000         False                 3              11             44.0             51.1
+            mel_do0.3_wd0.0001              mel       True      0.3        0.0001         False                22              30             42.3             49.5
+  mel_do0.5_wd0.0001_aug_s1_v4              mel       True      0.5        0.0001          True                19              27             41.6             48.5
+                 mel_do0.3_aug              mel       True      0.3        0.0000          True                12              20             43.4             47.8
+                mel_nobn_do0.0              mel      False      0.0        0.0000         False                 6              14             40.1             47.3
+
+-> Data/resultats/resume.csv
+----- resume : ok en 0.0 min
+
+----- commit : git add -A .  (12:53)
+warning: in the working copy of 'cnn/evaluer_tests.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cnn/Data/tests_10.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cnn/extrait_manuel.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cnn/tester_knn.py', LF will be replaced by CRLF the next time Git touches it
+----- commit : ok en 0.0 min
+
+----- commit2 : git commit -m Entraînement sur la liste v4 nettoyée : modèles, évaluations, résultats  (12:53)
+[merging 98f7ca6] Entraînement sur la liste v4 nettoyée : modèles, évaluations, résultats
+ 32 files changed, 15587 insertions(+), 6 deletions(-)
+ create mode 100644 cnn/Data/collecte_tests10_log.csv
+ create mode 100644 cnn/Data/resultats/cnn_deezer_mel_do0.5_wd0.0001_aug_s1_v4.json
+ create mode 100644 cnn/Data/resultats/cnn_deezer_mel_do0.5_wd0.0001_aug_s1_v4.pth
+ create mode 100644 cnn/Data/resultats/cnn_deezer_mel_do0.5_wd0.0001_aug_s2_v4.json
+ create mode 100644 cnn/Data/resultats/cnn_deezer_mel_do0.5_wd0.0001_aug_s2_v4.pth
+ create mode 100644 cnn/Data/resultats/cnn_deezer_mel_do0.5_wd0.0001_aug_v4.json
+ create mode 100644 cnn/Data/resultats/cnn_deezer_mel_do0.5_wd0.0001_aug_v4.pth
+ create mode 100644 cnn/Data/resultats/confusion_mel_do0.5_wd0.0001_aug_s1_v4.png
+ create mode 100644 cnn/Data/resultats/confusion_mel_do0.5_wd0.0001_aug_s2_v4.png
+ create mode 100644 cnn/Data/resultats/confusion_mel_do0.5_wd0.0001_aug_v4.png
+ create mode 100644 cnn/Data/resultats/embeddings_mel_do0.5_wd0.0001_aug_v4.csv
+ create mode 100644 cnn/Data/resultats/embeddings_mel_do0.5_wd0.0001_aug_v4_centre.npy
+ create mode 100644 cnn/Data/resultats/ensemble_anciens_sur_test_v4.json
+ create mode 100644 cnn/Data/resultats/ensemble_v4_3graines.json
+ create mode 100644 cnn/Data/resultats/features_predites_mel_do0.5_wd0.0001_aug_v4.csv
+ create mode 100644 cnn/Data/resultats/knn_tests_10_mel_do0.5_wd0.0001_aug.csv
+ create mode 100644 cnn/Data/resultats/knn_tests_10_mel_do0.5_wd0.0001_aug_bilan.csv
+ create mode 100644 cnn/Data/resultats/regression_features_mel_do0.5_wd0.0001_aug_v4.json
+ create mode 100644 cnn/Data/resultats/regression_features_mel_do0.5_wd0.0001_aug_v4.pkl
+ create mode 100644 cnn/Data/resultats/tests_10_mel_do0.5_wd0.0001_aug.csv
+ create mode 100644 cnn/Data/resultats/tests_10_mel_do0.5_wd0.0001_aug.png
+ create mode 100644 cnn/Data/resultats/tests_manuels_mel_do0.5_wd0.0001_aug_v4.csv
+ create mode 100644 cnn/Data/resultats/tests_manuels_mel_do0.5_wd0.0001_aug_v4.png
+ create mode 100644 cnn/Data/split_deezer_v4.csv
+ create mode 100644 cnn/Data/tests_10.csv
+ create mode 100644 cnn/extrait_manuel.py
+ create mode 100644 cnn/tester_knn.py
+----- commit2 : ok en 0.0 min
+
+===== Résumé (3.7 h) =====
+  preparer             ok
+  collecte             ok
+  split_v4             ok
+  entrainement_v4      ok
+  tempo_v4             ok
+  embeddings_v4        ok
+  features_v4          ok
+  tests_manuels_v4     ok
+  v4_graine_1          ok
+  v4_graine_2          ok
+  ensemble_v4          ok
+  anciens_sur_test_v4  ok
+  resume               ok
+  commit               ok
+  commit2              ok
+Journal complet : Data/resultats/pipeline_log.txt
