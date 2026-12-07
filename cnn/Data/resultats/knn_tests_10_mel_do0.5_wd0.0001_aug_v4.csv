@@ -1,101 +1,101 @@
 chanson,requete,rang,artiste,titre,genre,similarite
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,1,Red Garland;Paul Chambers;Art Taylor,Almost Like Being In Love,Classical & Instrumental,0.9743
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,2,Scott Hamilton;Hans Backenroth;Kristian Leth;Jan Lundgren,Night Spot,Jazz & Blues,0.9637
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,3,Johann Sebastian Bach;Berliner Philharmoniker;Herbert von Karajan,"Brandenburg Concerto No. 3 in G, BWV 1048: 1. (Allegro)",Classical & Instrumental,0.9586
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,4,Wolfgang Amadeus Mozart;Danielle Laval,"12 Variations on ‘La belle Françoise’ in E flat, K.353: 11. Variation X",Classical & Instrumental,0.9510
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,5,Jeff Wahl,Auld Lang Syne,Classical & Instrumental,0.9500
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,6,Wolfgang Amadeus Mozart;Academy of St. Martin in the Fields;Sir Neville Marriner,"Symphony No. 22 in C, K.162: 3. Presto assai",Classical & Instrumental,0.9484
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,7,Wolfgang Amadeus Mozart;Florian Birsak,"Modulating Prelude, K.284a/2",Classical & Instrumental,0.9465
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,8,Wolfgang Amadeus Mozart;Franz Schessl;Andreas Röhn;Yang Wen Sinn,"Canon in C, K.508A",Classical & Instrumental,0.9444
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,9,Jean-Philippe Rameau;Jordi Savall;Le Concert Des Nations,Les Indes Galantes - Air pour les esclaves africains,Classical & Instrumental,0.9436
-"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,10,Wolfgang Amadeus Mozart;Sarband;Vladimir Ivanoff;Concerto Köln;Werner Ehrhardt,"Six German Dances, K.571: No. 5 in B flat",Classical & Instrumental,0.9434
-Nickel Creek - Speak,A,1,George Jones,Loving You Could Never Be Better,Country & Folk,0.9909
-Nickel Creek - Speak,A,2,Shaver;Billy Joe Shaver,Live Forever,Country & Folk,0.9885
-Nickel Creek - Speak,A,3,Doc Watson,Tennessee Stud,Country & Folk,0.9878
-Nickel Creek - Speak,A,4,Taarka,Old Waterford Town,Country & Folk,0.9848
-Nickel Creek - Speak,A,5,The Wood Brothers,Spirit,Country & Folk,0.9827
-Nickel Creek - Speak,A,6,Larry Keel,Mountain Song,Country & Folk,0.9827
-Nickel Creek - Speak,A,7,Canned Heat,Goin' Up The Country,Country & Folk,0.9763
-Nickel Creek - Speak,A,8,Keller & The Keels,Sex and Candy,Country & Folk,0.9755
-Nickel Creek - Speak,A,9,Lefty Frizzell,I'm Not the Man I'm Supposed to Be,Country & Folk,0.9752
-Nickel Creek - Speak,A,10,Elephant Revival,Jet Lag Blues,Country & Folk,0.9747
-David Guetta - Crazy What Love Can Do,A,1,Avicii,The Days,Electronic & Dance,0.9828
-David Guetta - Crazy What Love Can Do,A,2,Gryffin;OneRepublic,You Were Loved,Electronic & Dance,0.9737
-David Guetta - Crazy What Love Can Do,A,3,Gryffin;OneRepublic,You Were Loved (with OneRepublic),Electronic & Dance,0.9737
-David Guetta - Crazy What Love Can Do,A,4,Ava Max,Kings & Queens,Electronic & Dance,0.9727
-David Guetta - Crazy What Love Can Do,A,5,KAAZE;MILLENNIAL,Erase You,Electronic & Dance,0.9610
-David Guetta - Crazy What Love Can Do,A,6,Afrojack;Lucas & Steve;DubVision,Anywhere With You,Electronic & Dance,0.9573
-David Guetta - Crazy What Love Can Do,A,7,Zedd;Hayley Williams,Stay The Night,Electronic & Dance,0.9539
-David Guetta - Crazy What Love Can Do,A,8,Zedd;Hayley Williams,Stay The Night - Featuring Hayley Williams Of Paramore,Electronic & Dance,0.9534
-David Guetta - Crazy What Love Can Do,A,9,Joe Smooth,He's All I Need,Electronic & Dance,0.9514
-David Guetta - Crazy What Love Can Do,A,10,Martin Garrix,Yottabyte,Electronic & Dance,0.9496
-Burna Boy - Last Last,A,1,Zack Knight;Nora Fatehi,Dirty Little Secret,Hip-Hop & Rap,0.9579
-Burna Boy - Last Last,A,2,Kendrick Lamar;SZA,All The Stars (with SZA),Hip-Hop & Rap,0.9477
-Burna Boy - Last Last,A,3,Rilès,Brothers,Hip-Hop & Rap,0.9377
-Burna Boy - Last Last,A,4,Jack Harlow;Adam Levine,Same Guy,Hip-Hop & Rap,0.9343
-Burna Boy - Last Last,A,5,Ozuna,Mañana,Latin,0.9335
-Burna Boy - Last Last,A,6,Dua Lipa,IDGAF,Electronic & Dance,0.9289
-Burna Boy - Last Last,A,7,Warren G;O.G.L.B.,This D.J.,Hip-Hop & Rap,0.9277
-Burna Boy - Last Last,A,8,The Love Doctor,You Got to Roll It Slow (Remix),Jazz & Blues,0.9265
-Burna Boy - Last Last,A,9,Two Another,Keeping Me Under,Hip-Hop & Rap,0.9254
-Burna Boy - Last Last,A,10,Mack 10;Ice Cube,Foe Life,Hip-Hop & Rap,0.9242
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,1,"Grover Washington, Jr.",Just the Two of Us,Jazz & Blues,0.9695
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,2,Belleruche,Backyard,Electronic & Dance,0.9209
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,3,J.J. Cale,Call Me The Breeze,Jazz & Blues,0.9119
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,4,"Grover Washington, Jr.;Bill Withers",Just the Two of Us,Jazz & Blues,0.9109
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,5,Al Green,Let's Stay Together,Jazz & Blues,0.9100
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,6,Andrew Foy;Renee Foy,At My Worst,Country & Folk,0.8963
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,7,Otis Redding,(Sittin' On) the Dock of the Bay,Jazz & Blues,0.8950
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,8,Jim Morrison;The Doors,Ghost Song,Rock & Metal,0.8893
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,9,Summer Salt,Speaking Sonar,Rock & Metal,0.8857
-"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,10,Alice Russell,Citizens,Electronic & Dance,0.8846
-Luis Fonsi - Despacito - Remix,A,1,Luis Fonsi;Daddy Yankee,Despacito,Latin,0.9953
-Luis Fonsi - Despacito - Remix,A,2,Aventura;Bad Bunny,Volví,Latin,0.9726
-Luis Fonsi - Despacito - Remix,A,3,Korede Bello,Real Man,Reggae & World,0.9593
-Luis Fonsi - Despacito - Remix,A,4,J Balvin;Sech,Una Nota,Latin,0.9593
-Luis Fonsi - Despacito - Remix,A,5,Usain Bolt;Teejay,Dont Stop Wine,Reggae & World,0.9558
-Luis Fonsi - Despacito - Remix,A,6,MC Lyte,Ruffneck,Hip-Hop & Rap,0.9521
-Luis Fonsi - Despacito - Remix,A,7,Navino,If Yuh Ever Try - Radio Edit,Reggae & World,0.9506
-Luis Fonsi - Despacito - Remix,A,8,Bill Haley & His Comets,"Shake, Rattle And Roll",Rock & Metal,0.9490
-Luis Fonsi - Despacito - Remix,A,9,Eshconinco,SHE Like IT,Reggae & World,0.9489
-Luis Fonsi - Despacito - Remix,A,10,Shaggy;Rayvon,Angel,Reggae & World,0.9453
-Sandra - In The Heat Of The Night,A,1,Orchestral Manoeuvres In The Dark,"Pandora's Box (It's A Long, Long Way) - Remastered 2019",Pop,0.9484
-Sandra - In The Heat Of The Night,A,2,Pet Shop Boys,West End Girls,Pop,0.9457
-Sandra - In The Heat Of The Night,A,3,Rick Astley,Never Gonna Give You Up (2022 - Remaster),Pop,0.9394
-Sandra - In The Heat Of The Night,A,4,Blondie,Heart Of Glass - Special Mix,Pop,0.9355
-Sandra - In The Heat Of The Night,A,5,Pet Shop Boys,West End Girls - 2018 Remaster,Pop,0.9345
-Sandra - In The Heat Of The Night,A,6,Mel & Kim,Respectable,Pop,0.9327
-Sandra - In The Heat Of The Night,A,7,Marshall Crenshaw,Mary Anne - Remastered,Pop,0.9301
-Sandra - In The Heat Of The Night,A,8,The Communards;Shep Pettibone,Never Can Say Goodbye - Shep Pettibone Extended Remix,Pop,0.9238
-Sandra - In The Heat Of The Night,A,9,The Cars,Candy-O - 2016 Remaster,Pop,0.9200
-Sandra - In The Heat Of The Night,A,10,Eurythmics;Annie Lennox;Dave Stewart,Here Comes the Rain Again - Remastered Version,Pop,0.9148
-GASHI - Sleeping On My Left,A,1,Psyko Punkz;Dope D.O.D.,Drunken Masta - Edit,Electronic & Dance,0.9192
-GASHI - Sleeping On My Left,A,2,Party Animals,Wapperdewap,Electronic & Dance,0.9182
-GASHI - Sleeping On My Left,A,3,Justin Bieber,Ghost,Pop,0.9156
-GASHI - Sleeping On My Left,A,4,Dither;Warface,Get It Twisted,Electronic & Dance,0.9136
-GASHI - Sleeping On My Left,A,5,Pablo Alborán;Jesse & Joy,Dónde está el amor (feat. Jesse & Joy),Latin,0.9133
-GASHI - Sleeping On My Left,A,6,SHY FX;Lily Allen;Stamina MC,Roll The Dice (feat. Stamina MC & Lily Allen),Electronic & Dance,0.9100
-GASHI - Sleeping On My Left,A,7,Deekline;Brian Brainstorm;Specimen A;Sweetie Irie;MC B-Live;Killa P;Benny Page,Kill That Sound - Benny Page Remix - Edit,Electronic & Dance,0.9090
-GASHI - Sleeping On My Left,A,8,Lenzman;Dan Stezo,"NQ State of Mind, Vol. 1 - Continuous DJ Mix",Electronic & Dance,0.9078
-GASHI - Sleeping On My Left,A,9,D-Block & S-te-Fan;Villain,The Magical mystery (Official Intents Festival Anthem 2011) - Radio Edit,Electronic & Dance,0.9066
-GASHI - Sleeping On My Left,A,10,Beat Assassins;Raf MC;Phibes,Heavyweight Sound - Phibes Remix,Electronic & Dance,0.9049
-Gyptian - Wine Slow,A,1,Chronic Law,Murdera,Reggae & World,0.9848
-Gyptian - Wine Slow,A,2,Vybz Kartel,Swear to Jah,Reggae & World,0.9768
-Gyptian - Wine Slow,A,3,Chronic Law,Fire Fi Fire,Reggae & World,0.9736
-Gyptian - Wine Slow,A,4,Zamdane,Disaster,Hip-Hop & Rap,0.9733
-Gyptian - Wine Slow,A,5,Shatta Wale,ON GOD,Reggae & World,0.9716
-Gyptian - Wine Slow,A,6,Wande Coal,Again,Reggae & World,0.9703
-Gyptian - Wine Slow,A,7,Rygin King;Stalk Ashley,Glu - Remix,Reggae & World,0.9670
-Gyptian - Wine Slow,A,8,Ai Milly,What Joker Said,Reggae & World,0.9665
-Gyptian - Wine Slow,A,9,Justin Bieber,Love Yourself,Pop,0.9636
-Gyptian - Wine Slow,A,10,Rehmahz;Limoblaze,Victory,Reggae & World,0.9629
-Dead By Sunrise - Too Late,A,1,My Darkest Days,Come Undone,Rock & Metal,0.9923
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,1,Red Garland;Paul Chambers;Art Taylor,Almost Like Being In Love,Classical & Instrumental,0.9745
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,2,Johann Sebastian Bach;Berliner Philharmoniker;Herbert von Karajan,"Brandenburg Concerto No. 3 in G, BWV 1048: 1. (Allegro)",Classical & Instrumental,0.9606
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,3,Wolfgang Amadeus Mozart;Danielle Laval,"12 Variations on ‘La belle Françoise’ in E flat, K.353: 11. Variation X",Classical & Instrumental,0.9517
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,4,Jeff Wahl,Auld Lang Syne,Classical & Instrumental,0.9516
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,5,Wolfgang Amadeus Mozart;Academy of St. Martin in the Fields;Sir Neville Marriner,"Symphony No. 22 in C, K.162: 3. Presto assai",Classical & Instrumental,0.9505
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,6,Wolfgang Amadeus Mozart;Florian Birsak,"Modulating Prelude, K.284a/2",Classical & Instrumental,0.9495
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,7,Jean-Philippe Rameau;Jordi Savall;Le Concert Des Nations,Les Indes Galantes - Air pour les esclaves africains,Classical & Instrumental,0.9466
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,8,Wolfgang Amadeus Mozart;Sarband;Vladimir Ivanoff;Concerto Köln;Werner Ehrhardt,"Six German Dances, K.571: No. 5 in B flat",Classical & Instrumental,0.9463
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,9,Wolfgang Amadeus Mozart;Franz Schessl;Andreas Röhn;Yang Wen Sinn,"Canon in C, K.508A",Classical & Instrumental,0.9459
+"Wolfgang Amadeus Mozart - Six German Dances, K.571: No. 5 in B Flat Major",A,10,Wolfgang Amadeus Mozart;Academy of St. Martin in the Fields;Sir Neville Marriner,"Symphony No. 5 in B flat, K.22: 3. Allegro molto",Classical & Instrumental,0.9429
+Nickel Creek - Speak,A,1,George Jones,Loving You Could Never Be Better,Country & Folk,0.9917
+Nickel Creek - Speak,A,2,Shaver;Billy Joe Shaver,Live Forever,Country & Folk,0.9894
+Nickel Creek - Speak,A,3,Doc Watson,Tennessee Stud,Country & Folk,0.9887
+Nickel Creek - Speak,A,4,Taarka,Old Waterford Town,Country & Folk,0.9851
+Nickel Creek - Speak,A,5,The Wood Brothers,Spirit,Country & Folk,0.9842
+Nickel Creek - Speak,A,6,Larry Keel,Mountain Song,Country & Folk,0.9841
+Nickel Creek - Speak,A,7,Canned Heat,Goin' Up The Country,Country & Folk,0.9776
+Nickel Creek - Speak,A,8,Elephant Revival,Jet Lag Blues,Country & Folk,0.9768
+Nickel Creek - Speak,A,9,George Jones;Johnny Paycheck,You Better Move On,Country & Folk,0.9764
+Nickel Creek - Speak,A,10,Keller & The Keels,Sex and Candy,Country & Folk,0.9762
+David Guetta - Crazy What Love Can Do,A,1,Avicii,The Days,Electronic & Dance,0.9863
+David Guetta - Crazy What Love Can Do,A,2,Gryffin;OneRepublic,You Were Loved,Electronic & Dance,0.9790
+David Guetta - Crazy What Love Can Do,A,3,Gryffin;OneRepublic,You Were Loved (with OneRepublic),Electronic & Dance,0.9790
+David Guetta - Crazy What Love Can Do,A,4,Ava Max,Kings & Queens,Electronic & Dance,0.9783
+David Guetta - Crazy What Love Can Do,A,5,KAAZE;MILLENNIAL,Erase You,Electronic & Dance,0.9694
+David Guetta - Crazy What Love Can Do,A,6,Afrojack;Lucas & Steve;DubVision,Anywhere With You,Electronic & Dance,0.9670
+David Guetta - Crazy What Love Can Do,A,7,Zedd;Hayley Williams,Stay The Night,Electronic & Dance,0.9636
+David Guetta - Crazy What Love Can Do,A,8,Zedd;Hayley Williams,Stay The Night - Featuring Hayley Williams Of Paramore,Electronic & Dance,0.9632
+David Guetta - Crazy What Love Can Do,A,9,Martin Garrix,Yottabyte,Electronic & Dance,0.9605
+David Guetta - Crazy What Love Can Do,A,10,Joe Smooth,He's All I Need,Electronic & Dance,0.9597
+Burna Boy - Last Last,A,1,Zack Knight;Nora Fatehi,Dirty Little Secret,Hip-Hop & Rap,0.9627
+Burna Boy - Last Last,A,2,Kendrick Lamar;SZA,All The Stars (with SZA),Hip-Hop & Rap,0.9524
+Burna Boy - Last Last,A,3,Rilès,Brothers,Hip-Hop & Rap,0.9448
+Burna Boy - Last Last,A,4,Jack Harlow;Adam Levine,Same Guy,Hip-Hop & Rap,0.9417
+Burna Boy - Last Last,A,5,Warren G;O.G.L.B.,This D.J.,Hip-Hop & Rap,0.9359
+Burna Boy - Last Last,A,6,Two Another,Keeping Me Under,Hip-Hop & Rap,0.9333
+Burna Boy - Last Last,A,7,Wiz Khalifa;Ty Dolla $ign,Something New,Hip-Hop & Rap,0.9308
+Burna Boy - Last Last,A,8,Mack 10;Ice Cube,Foe Life,Hip-Hop & Rap,0.9287
+Burna Boy - Last Last,A,9,Machine Gun Kelly,el diablo,Hip-Hop & Rap,0.9181
+Burna Boy - Last Last,A,10,Wiz Khalifa,Still Wiz,Hip-Hop & Rap,0.9135
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,1,"Grover Washington, Jr.",Just the Two of Us,Jazz & Blues,0.9725
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,2,"Grover Washington, Jr.;Bill Withers",Just the Two of Us,Jazz & Blues,0.9201
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,3,Al Green,Let's Stay Together,Jazz & Blues,0.9193
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,4,J.J. Cale,Call Me The Breeze,Jazz & Blues,0.9160
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,5,Otis Redding,(Sittin' On) the Dock of the Bay,Jazz & Blues,0.9053
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,6,Nina Simone,My Baby Just Cares For Me - 2009 Remaster,Jazz & Blues,0.8924
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,7,B.B. King,To Know You Is To Love You,Jazz & Blues,0.8865
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,8,J.J. Cale,Don't Go To Strangers,Jazz & Blues,0.8732
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,9,Sir Charles Jones,Just Can't Let Go,Jazz & Blues,0.8717
+"Grover Washington, Jr. - Just the Two of Us (feat. Bill Withers)",A,10,Ella Fitzgerald,Ding-Dong! The Witch Is Dead,Jazz & Blues,0.8716
+Luis Fonsi - Despacito - Remix,A,1,Luis Fonsi;Daddy Yankee,Despacito,Latin,0.9956
+Luis Fonsi - Despacito - Remix,A,2,Aventura;Bad Bunny,Volví,Latin,0.9743
+Luis Fonsi - Despacito - Remix,A,3,J Balvin;Sech,Una Nota,Latin,0.9620
+Luis Fonsi - Despacito - Remix,A,4,J Balvin,Ay Vamos,Latin,0.9467
+Luis Fonsi - Despacito - Remix,A,5,Chris Jedi;Anuel AA;Chencho Corleone;Ñengo Flow,La Llevo Al Cielo (Ft. Ñengo Flow),Latin,0.9388
+Luis Fonsi - Despacito - Remix,A,6,Nicky Jam;J Balvin;Maluma;Ozuna,X (feat. Maluma & Ozuna) - Remix,Latin,0.9380
+Luis Fonsi - Despacito - Remix,A,7,KAROL G,SEJODIOTO,Latin,0.9351
+Luis Fonsi - Despacito - Remix,A,8,Rigoberta Bandini,Canciones de Amor a Ti,Latin,0.9334
+Luis Fonsi - Despacito - Remix,A,9,Bad Bunny,La Difícil,Latin,0.9328
+Luis Fonsi - Despacito - Remix,A,10,Maluma;Nego do Borel,Corazón (feat. Nego do Borel),Latin,0.9279
+Sandra - In The Heat Of The Night,A,1,Orchestral Manoeuvres In The Dark,"Pandora's Box (It's A Long, Long Way) - Remastered 2019",Pop,0.9562
+Sandra - In The Heat Of The Night,A,2,Pet Shop Boys,West End Girls,Pop,0.9548
+Sandra - In The Heat Of The Night,A,3,Pet Shop Boys,West End Girls - 2018 Remaster,Pop,0.9456
+Sandra - In The Heat Of The Night,A,4,Blondie,Heart Of Glass - Special Mix,Pop,0.9447
+Sandra - In The Heat Of The Night,A,5,Marshall Crenshaw,Mary Anne - Remastered,Pop,0.9415
+Sandra - In The Heat Of The Night,A,6,Rick Astley,Never Gonna Give You Up (2022 - Remaster),Pop,0.9406
+Sandra - In The Heat Of The Night,A,7,Mel & Kim,Respectable,Pop,0.9348
+Sandra - In The Heat Of The Night,A,8,The Communards;Shep Pettibone,Never Can Say Goodbye - Shep Pettibone Extended Remix,Pop,0.9329
+Sandra - In The Heat Of The Night,A,9,The Cars,Candy-O - 2016 Remaster,Pop,0.9292
+Sandra - In The Heat Of The Night,A,10,Eurythmics;Annie Lennox;Dave Stewart,Here Comes the Rain Again - Remastered Version,Pop,0.9291
+GASHI - Sleeping On My Left,A,1,Jesus Culture;Chris Quilala,Fierce - Live,"R&B, Soul & Funk",0.9054
+GASHI - Sleeping On My Left,A,2,for KING & COUNTRY;R3HAB,God Only Knows (R3HAB Remix),"R&B, Soul & Funk",0.9048
+GASHI - Sleeping On My Left,A,3,Akcent,Stay With Me,"R&B, Soul & Funk",0.8874
+GASHI - Sleeping On My Left,A,4,Hillsong Young & Free;TAYA,Wake (Studio),"R&B, Soul & Funk",0.8849
+GASHI - Sleeping On My Left,A,5,Michael Jackson,Dirty Diana - 2012 Remaster,"R&B, Soul & Funk",0.8817
+GASHI - Sleeping On My Left,A,6,Cory Asbury,The Father's House - Studio,"R&B, Soul & Funk",0.8714
+GASHI - Sleeping On My Left,A,7,Planetshakers,Dance - Live,"R&B, Soul & Funk",0.8660
+GASHI - Sleeping On My Left,A,8,Hillsong Young & Free,Only Wanna Sing (Live),"R&B, Soul & Funk",0.8602
+GASHI - Sleeping On My Left,A,9,Bethel Music;William Matthews,Deep Cries Out,"R&B, Soul & Funk",0.8593
+GASHI - Sleeping On My Left,A,10,Matt Redman,We Are The Free - Live,"R&B, Soul & Funk",0.8588
+Gyptian - Wine Slow,A,1,Chronic Law,Murdera,Reggae & World,0.9852
+Gyptian - Wine Slow,A,2,Vybz Kartel,Swear to Jah,Reggae & World,0.9754
+Gyptian - Wine Slow,A,3,Chronic Law,Fire Fi Fire,Reggae & World,0.9744
+Gyptian - Wine Slow,A,4,Wande Coal,Again,Reggae & World,0.9715
+Gyptian - Wine Slow,A,5,Shatta Wale,ON GOD,Reggae & World,0.9702
+Gyptian - Wine Slow,A,6,Rygin King;Stalk Ashley,Glu - Remix,Reggae & World,0.9684
+Gyptian - Wine Slow,A,7,Ai Milly,What Joker Said,Reggae & World,0.9658
+Gyptian - Wine Slow,A,8,Rehmahz;Limoblaze,Victory,Reggae & World,0.9647
+Gyptian - Wine Slow,A,9,Bounty Killer,If A War,Reggae & World,0.9636
+Gyptian - Wine Slow,A,10,Chronic Law,Walk with Faith,Reggae & World,0.9634
+Dead By Sunrise - Too Late,A,1,My Darkest Days,Come Undone,Rock & Metal,0.9925
 Dead By Sunrise - Too Late,A,2,Jet Black Stare,I'm Breathing,Rock & Metal,0.9910
-Dead By Sunrise - Too Late,A,3,Oasis,Wonderwall - Remastered,Rock & Metal,0.9880
-Dead By Sunrise - Too Late,A,4,Disidente,Decidir,Rock & Metal,0.9849
-Dead By Sunrise - Too Late,A,5,Aerosmith,Crazy,Rock & Metal,0.9843
-Dead By Sunrise - Too Late,A,6,Puddle Of Mudd,Blurry,Rock & Metal,0.9838
-Dead By Sunrise - Too Late,A,7,Arctic Monkeys,American Sports,Rock & Metal,0.9820
-Dead By Sunrise - Too Late,A,8,U.D.O.,Metal Damnation,Rock & Metal,0.9814
-Dead By Sunrise - Too Late,A,9,Dear Seattle,Aside Again,Rock & Metal,0.9808
-Dead By Sunrise - Too Late,A,10,Foo Fighters,Wheels,Rock & Metal,0.9804
+Dead By Sunrise - Too Late,A,3,Oasis,Wonderwall - Remastered,Rock & Metal,0.9885
+Dead By Sunrise - Too Late,A,4,Aerosmith,Crazy,Rock & Metal,0.9862
+Dead By Sunrise - Too Late,A,5,Puddle Of Mudd,Blurry,Rock & Metal,0.9858
+Dead By Sunrise - Too Late,A,6,Disidente,Decidir,Rock & Metal,0.9857
+Dead By Sunrise - Too Late,A,7,U.D.O.,Metal Damnation,Rock & Metal,0.9836
+Dead By Sunrise - Too Late,A,8,Foo Fighters,Wheels,Rock & Metal,0.9828
+Dead By Sunrise - Too Late,A,9,Arctic Monkeys,American Sports,Rock & Metal,0.9825
+Dead By Sunrise - Too Late,A,10,Dear Seattle,Aside Again,Rock & Metal,0.9825

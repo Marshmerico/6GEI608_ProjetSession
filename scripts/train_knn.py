@@ -17,7 +17,7 @@ FEATURES = [
 
 K_NEIGHBORS = 20
 
-GENRE_WEIGHT = 0.5 
+GENRE_WEIGHT = 1.0   # le genre domine ; les features classent les chansons à l'intérieur du genre (0,5 auparavant)
 
 VARIANCE_THRESHOLD = 0.80   
 
